@@ -60,6 +60,7 @@
         "logo": "<?php echo $site['baseUrl']; ?>/public/assets/images/icons/logo/logo.webp",
         "description": "ООО КАВ СТАЛЬ — поставщик металлопроката и промышленных материалов в Москве и Московской области",
         "foundingDate": "2025",
+        "areaServed": "Москва и Московская область",
         "address": {
             "@type": "PostalAddress",
             "streetAddress": "ул. Семёновская площадь, д. 7, офис 412",
@@ -248,6 +249,46 @@
             <div class="text-center mt-6">
                 <p class="text-gray-500">Юридический адрес: 105318, г. Москва, пл. Семёновская, д. 7, к. 17, пом. 2/2
                 </p>
+            </div>
+        </div>
+
+        <!-- EEAT: опыт, экспертиза, условия работы -->
+        <div class="mt-16">
+            <h2 class="section-title mb-6">Почему с нами проще заказывать металлопрокат</h2>
+            <div class="grid md:grid-cols-2 gap-6 text-gray-700 leading-relaxed">
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-2">Комплектация по вашей заявке</h3>
+                    <p>
+                        Подберём профиль, марку и размер, рассчитаем цену за метр и за тонну, а также сроки поставки.
+                        Если нужной позиции нет в наличии — предложим аналог по ГОСТ и закажем под ваш объём.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-2">Доставка и самовывоз</h3>
+                    <p>
+                        Доставляем по Москве и Московской области, также работаем самовывоз.
+                        При наличии на складе отгружаем в день заказа, под заказ — по согласованному сроку.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-2">Документы и оплата</h3>
+                    <p>
+                        Работаем с юридическими и физическими лицами. Оформляем счёт, спецификацию и документы на поставку,
+                        оплата с НДС. Для юрлиц — закрывающие документы по факту отгрузки.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-2">Резка и гарантии</h3>
+                    <p>
+                        Резка в размер по вашей разметке, гарантии на товар и сервис —
+                        подробности в разделе <a href="/guarantees" class="text-red-600 underline">гарантии</a>.
+                        Условия доставки — на странице <a href="/delivery" class="text-red-600 underline">доставки</a>.
+                    </p>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-3 mt-8">
+                <a href="/market" class="inline-block bg-red-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-red-700 transition">Каталог металлопроката</a>
+                <a href="/contacts" class="inline-block border border-gray-300 px-6 py-3 rounded-lg font-bold hover:border-gray-900 transition">Контакты</a>
             </div>
         </div>
 

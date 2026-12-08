@@ -622,6 +622,17 @@ Routes::get('/robots.txt', function () {
 Routes::get('/ysitemap.xml', function () {
     header('Location: /sitemap.xml', true, 301);
 });
+//==================================================================================================//INDEXNOW
+Routes::get('/indexnow/{key}.txt', function ($key) {
+    $indexNowKey = '9c4e7a1b5d8f2a6c';
+    if ($key !== $indexNowKey) {
+        http_response_code(404);
+        return;
+    }
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: public, max-age=86400');
+    echo $indexNowKey;
+});
 //==================================================================================================//SITEMAP.XML (SEO)
 Routes::get('/sitemap.xml', function () {
     Sitemap::outputCompressed('google', true);
