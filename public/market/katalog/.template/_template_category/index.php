@@ -20,6 +20,13 @@ foreach ($allProducts as $p) {
     }
 }
 
+// Защита от null: на пустых разделах (например /katalog/balashikha) $categoryInfo может прийти как null
+if (!is_array($categoryInfo)) {
+    $categoryInfo = [];
+}
+// Обработка null для description — защита от PHP Warning при пустых категориях
+$descSafe = $categoryInfo['description'] ?? '';
+
 $subcategoryInfo = null;
 if (!empty($subcategoryID)) {
     $subCatFullId = $categoryID . '-' . $subcategoryID;
@@ -297,7 +304,7 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
     <title><?= htmlspecialchars($subcategoryInfo['name'] ?? $categoryInfo['title'] ?? 'Категория') ?> купить в Москве —
         сортамент, ГОСТ | КАВ СТАЛЬ</title>
     <meta name="description"
-        content="<?= htmlspecialchars(($subcategoryInfo['name'] ?? $categoryInfo['title'] ?? 'Категория') . ' — цена, характеристики, сортамент по ГОСТ. ' . ($categoryInfo['description'] ?: 'Уточняйте наличие и условия поставки у менеджера.')) ?>">
+        content="<?= htmlspecialchars(($subcategoryInfo['name'] ?? $categoryInfo['title'] ?? 'Категория') . ' — цена, характеристики, сортамент по ГОСТ. ' . ($descSafe ?: 'Уточняйте наличие и условия поставки у менеджера.')) ?>">
     <meta name="keywords"
         content="<?= htmlspecialchars($subcategoryInfo['name'] ?? $categoryInfo['title'] ?? 'Категория') ?>, купить <?= htmlspecialchars(mb_strtolower($subcategoryInfo['name'] ?? $categoryInfo['title'] ?? 'Категория')) ?> в Москве, металлопрокат, сортамент, ГОСТ, доставка">
     <link rel="canonical"
@@ -305,7 +312,7 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
 
     <meta property="og:title" content="<?= htmlspecialchars($categoryInfo['title'] ?? 'Категория') ?> | КАВ СТАЛЬ">
     <meta property="og:description"
-        content="<?= htmlspecialchars($categoryInfo['description'] ?? $categoryInfo['title'] ?? 'Категория') ?>">
+        content="<?= htmlspecialchars($descSafe ?: ($categoryInfo['title'] ?? 'Категория')) ?>">
     <meta property="og:type" content="website">
     <meta property="og:url"
         content="<?= $site['baseUrl'] ?><?= htmlspecialchars(($subcategoryInfo['seo']['canonicalUrl'] ?? $categoryInfo['seo']['canonicalUrl'] ?? '/market')) ?>">
@@ -317,7 +324,7 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<?= htmlspecialchars($categoryInfo['title'] ?? 'Категория') ?> – КАВ СТАЛЬ">
     <meta name="twitter:description"
-        content="<?= htmlspecialchars($categoryInfo['description'] ?? $categoryInfo['title'] ?? 'Категория') ?>">
+        content="<?= htmlspecialchars($descSafe ?: ($categoryInfo['title'] ?? 'Категория')) ?>">
     <meta name="twitter:image" content="<?= $site['baseUrl'] ?>/public/assets/images/bgpage/market.png">
     <meta name="robots" content="<?= $noindexPage ? 'noindex, follow' : 'index, follow' ?>">
     <meta name="author" content="<?= htmlspecialchars($site['company']) ?>">
@@ -353,7 +360,7 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
         "@context": "https://schema.org",
         "@type": "CollectionPage",
         "name": <?= json_encode($categoryInfo['title'] ?? 'Категория', JSON_UNESCAPED_UNICODE); ?>,
-        "description": <?= json_encode($categoryInfo['description'] ?? $categoryInfo['title'] ?? '', JSON_UNESCAPED_UNICODE); ?>,
+        "description": <?= json_encode($descSafe ?: ($categoryInfo['title'] ?? ''), JSON_UNESCAPED_UNICODE); ?>,
         "url": <?= json_encode($site['baseUrl'] . ($categoryInfo['seo']['canonicalUrl'] ?? '/market'), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>
     }
     </script>
