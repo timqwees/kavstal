@@ -20,6 +20,14 @@ foreach ($allProducts as $p) {
     }
 }
 
+$categoryFound = is_array($categoryInfo) && !empty($categoryInfo);
+if (!$categoryFound) {
+    // Несуществующий раздел должен отдавать 404, а не пустую страницу с 200
+    http_response_code(404);
+    include __DIR__ . '/../../../../../app/Models/Router/view/404/404.html';
+    exit;
+}
+
 // Защита от null: на пустых разделах (например /katalog/balashikha) $categoryInfo может прийти как null
 if (!is_array($categoryInfo)) {
     $categoryInfo = [];

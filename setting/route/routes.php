@@ -596,7 +596,7 @@ Routes::get('/api/search', function () {
 Routes::get('/robots.txt', function () {
     $baseUrl = Functions::site()['baseUrl'];
     $content = "User-agent: *\n";
-    $content .= "Crawl-delay: 3\n";
+    $content .= "Crawl-delay: 1\n";
     $content .= "Allow: /public/assets/\n";
     $content .= "Disallow: /api/\n";
     $content .= "Disallow: /send/\n";
@@ -608,23 +608,19 @@ Routes::get('/robots.txt', function () {
     $content .= "Disallow: /file/\n";
     $content .= "Disallow: /*?route=*\n";
     $content .= "Disallow: /*?search=*\n";
-    $content .= "Disallow: /public/\n";
     $content .= "Allow: /\n";
     $content .= "\n";
     $content .= "Clean-param: route\n";
     $content .= "Clean-param: search\n";
     $content .= "\n";
-    $content .= "Sitemap: " . $baseUrl . "/sitemap.xml\n";
     $content .= "Sitemap: " . $baseUrl . "/sitemap-index.xml\n";
-    $content .= "\n";
-    $content .= "Host: " . $baseUrl . "\n";
 
     header('Content-Type: text/plain; charset=utf-8');
     echo $content;
 });
 //==================================================================================================//SITEMAP.XML (SEO)
 Routes::get('/ysitemap.xml', function () {
-    Sitemap::outputCompressed('yandex', true);
+    header('Location: /sitemap.xml', true, 301);
 });
 //==================================================================================================//SITEMAP.XML (SEO)
 Routes::get('/sitemap.xml', function () {
@@ -655,7 +651,6 @@ Routes::get('/sitemap-index.xml', function () {
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     echo '  <sitemap><loc>' . $baseUrl . '/sitemap.xml</loc><lastmod>' . date('Y-m-d') . '</lastmod></sitemap>' . "\n";
-    echo '  <sitemap><loc>' . $baseUrl . '/ysitemap.xml</loc><lastmod>' . date('Y-m-d') . '</lastmod></sitemap>' . "\n";
     echo '  <sitemap><loc>' . $baseUrl . '/rss.xml</loc><lastmod>' . date('Y-m-d') . '</lastmod></sitemap>' . "\n";
     echo '  <sitemap><loc>' . $baseUrl . '/feed.yml</loc><lastmod>' . date('Y-m-d') . '</lastmod></sitemap>' . "\n";
     echo '</sitemapindex>' . "\n";
