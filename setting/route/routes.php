@@ -203,6 +203,14 @@ Routes::get('/contacts', function ($path = '/contacts.php') {
 //==================================================================================================//PAGE KATEGORI
 function redirectOldKatalog(string $katalog, ?string $subcategory = null, ?string $name = null): ?string
 {
+    // Региональный раздел без товаров: /market/katalog/balashikha и его подстраницы
+    // пусты, отсутствуют в sitemap и дублируют основной каталог — склейка 301.
+    if ($katalog === 'balashikha') {
+        http_response_code(301);
+        header('Location: /market/katalog', true, 301);
+        exit;
+    }
+
     $catDefaults = [
         // Старые «сборные» категории: сортовой/листовой прокат и трубы теперь —
         // отдельные категории по видам (см. подкатегорийные переопределения ниже)
