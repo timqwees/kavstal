@@ -96,7 +96,8 @@ class Sitemap
             '/delivery',
             '/delivery-map',
             '/guarantees',
-            '/services'
+            '/services',
+            '/tools'
         ];
         foreach ($otherPages as $page) {
             $urls[] = [
@@ -104,6 +105,18 @@ class Sitemap
                 'priority' => '0.5',
                 'changefreq' => 'monthly'
             ];
+        }
+
+        // Отдельные посадочные под спрос + услуги
+        $extraLandings = [
+            '/armatura-8-mm', '/armatura-10-mm', '/armatura-12-mm', '/armatura-16-mm', '/armatura-a500s',
+            '/balka-dvutavrovaya-20', '/balka-dvutavrovaya-30-s',
+            '/truba-profilnaya-40x20', '/truba-profilnaya-60x40', '/truba-profilnaya-80x80', '/truba-profilnaya-100x100',
+            '/shveller-10p', '/shveller-12p', '/shveller-16p',
+            '/services/cutting', '/services/bending', '/services/welding', '/services/painting', '/services/delivery', '/services/consult',
+        ];
+        foreach ($extraLandings as $landingUrl) {
+            $urls[] = ['loc' => $landingUrl, 'priority' => '0.7', 'changefreq' => 'weekly'];
         }
 
         // Блог: список и статьи

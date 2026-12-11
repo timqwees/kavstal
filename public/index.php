@@ -25,13 +25,13 @@
   <meta name="twitter:description" content="Поставки металлопроката по Москве и МО.">
   <meta name="twitter:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/main.jpg">
 
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="author" content="ООО 'КАВ Сталь'">
   <meta name="keywords" content="купить арматуру, металлопрокат с доставкой, поставки металлопроката москва">
   <link rel="canonical" href="<?php echo $site['baseUrl']; ?>/">
 
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous">
   <link rel="dns-prefetch" href="https://yandex.ru">
 
   <link rel="icon" type="image/png"
@@ -57,7 +57,7 @@
       '@graph' => [
           [
               '@type' => 'Organization',
-              '@id' => $site['baseUrl'] . '#contact',
+              '@id' => $site['baseUrl'] . '#organization',
               'name' => $org['name'],
               'legalName' => $org['legalName'],
               'url' => $site['baseUrl'],
@@ -73,11 +73,6 @@
               '@id' => $site['baseUrl'] . '#website',
               'url' => $site['baseUrl'],
               'name' => $org['name'],
-              'potentialAction' => [
-                  '@type' => 'SearchAction',
-                  'target' => $site['baseUrl'] . '/search?q={search_term_string}',
-                  'query' => 'required name=search_term_string',
-              ],
           ],
       ],
   ];
@@ -94,10 +89,10 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
   </noscript>
 
-  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style"
+  <link rel="preload" href="/public/assets/vendor/fontawesome/css/all.min.css" as="style"
     onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css">
   </noscript>
 
   <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
@@ -893,7 +888,7 @@
             <a href="<?= $c['url'] ?>"
               class="relative rounded-2xl overflow-hidden bg-white border border-gray-200 hover:shadow-lg transition-shadow block group">
               <div class="h-40 relative overflow-hidden">
-                <img src="<?= $c['img'] ?>" alt="<?= htmlspecialchars($c['title']) ?>" width="<?= $hw ?>" height="<?= $hh ?>" <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async"
+                <img src="<?= $c['img'] ?>" alt="<?= htmlspecialchars($c['title']) ?>" width="<?= $hw ?>" height="<?= $hh ?>" loading="lazy" decoding="async"
                   class="absolute inset-0 w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                 <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">
@@ -1350,6 +1345,8 @@
         pointer-events: none;
       }
 
+      .video-card-playing .video-card-overlay { opacity: 0; }
+
       .video-card-badge {
         position: absolute;
         top: 16px;
@@ -1492,9 +1489,9 @@
           <div class="swiper-wrapper">
             <?php foreach ($videoStories as $vs): ?>
               <div class="swiper-slide video-slide">
-                <div class="video-card" tabindex="0">
+                <div class="video-card" tabindex="0" role="button" aria-label="<?= htmlspecialchars($vs['title']) ?> — воспроизвести">
                   <div class="video-card-media">
-                    <video src="<?= $vs['video'] ?>" muted loop playsinline preload="none"></video>
+                    <video src="<?= $vs['video'] ?>" muted loop playsinline preload="none" poster="<?= htmlspecialchars($vs['bg'] ?? '') ?>"></video>
                   </div>
                   <div class="video-card-overlay"></div>
                   <div class="video-card-badge">
@@ -1539,29 +1536,27 @@
           var video = card.querySelector('video');
           if (!video) return;
 
-          card.addEventListener('mouseenter', function () {
-            video.play().catch(function () { });
-          });
-
-          card.addEventListener('mouseleave', function () {
-            video.pause();
-          });
-        });
-
-        var observer = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            var video = entry.target.querySelector('video');
-            if (!video) return;
-            if (entry.isIntersecting) {
+          function toggleVideo() {
+            if (video.paused) {
+              document.querySelectorAll('.video-card video').forEach(function (v) {
+                if (v !== video) v.pause();
+              });
               video.play().catch(function () { });
+              card.classList.add('video-card-playing');
             } else {
               video.pause();
+              card.classList.remove('video-card-playing');
+            }
+          }
+
+          // Видео загружается и играет только по клику/Enter — без hover и автостарта по скроллу
+          card.addEventListener('click', toggleVideo);
+          card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleVideo();
             }
           });
-        }, { threshold: 0.5 });
-
-        document.querySelectorAll('.video-card').forEach(function (card) {
-          observer.observe(card);
         });
       });
     </script>

@@ -364,11 +364,11 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
     <meta name="twitter:description"
         content="<?= htmlspecialchars($metaDescription) ?>">
     <meta name="twitter:image" content="<?= $site['baseUrl'] ?>/public/assets/images/bgpage/market.png">
-    <meta name="robots" content="<?= $noindexPage ? 'noindex, follow' : 'index, follow' ?>">
+    <meta name="robots" content="<?= $noindexPage ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' ?>">
     <meta name="author" content="<?= htmlspecialchars($site['company']) ?>">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" as="style"
         onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
@@ -380,9 +380,9 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
         <link rel="stylesheet"
             href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
     </noscript>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preconnect" href="<?= $site['baseUrl'] ?>" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous">
+    <link rel="preconnect" href="<?= $site['baseUrl'] ?>" crossorigin="anonymous">
 
     <link rel="icon" type="image/png"
         href="<?= $site['baseUrl'] ?>/public/assets/images/icons/favicon/favicon-96x96.png" sizes="96x96">
@@ -394,19 +394,70 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
     <link rel="alternate" type="application/rss+xml" title="КАВ СТАЛЬ" href="<?= $site['baseUrl'] ?>/rss.xml">
 
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "name": <?= json_encode($categoryInfo['title'] ?? 'Категория', JSON_UNESCAPED_UNICODE); ?>,
-        "description": <?= json_encode($descSafe ?: ($categoryInfo['title'] ?? ''), JSON_UNESCAPED_UNICODE); ?>,
-        "url": <?= json_encode($site['baseUrl'] . ($categoryInfo['seo']['canonicalUrl'] ?? '/market'), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>
+    <?php
+    $offerCatalogItems = [];
+    $listingItems = [];
+    foreach (array_slice($allCategoryProducts, 0, 50) as $i => $lp) {
+        $lpUnits = $lp['units'] ?? [];
+        $lpPrice = null;
+        foreach ($lpUnits as $lpUnit => $lpVal) {
+            if (is_numeric($lpVal) && (float) $lpVal > 0 && ($lpPrice === null || (float) $lpVal < $lpPrice)) {
+                $lpPrice = (float) $lpVal;
+            }
+        }
+        $lpUrl = $lp['seo']['canonicalUrl'] ?? '/market';
+        if (!preg_match('#^https?://#i', (string) $lpUrl)) $lpUrl = $site['baseUrl'] . $lpUrl;
+        $lpImage = $lp['images'][0] ?? ($site['baseUrl'] . '/public/assets/images/bgpage/product.png');
+        $lpItem = [
+            '@type' => 'Offer',
+            'name' => $lp['name'] ?? ($lp['title'] ?? 'Позиция'),
+            'url' => $lpUrl,
+            'priceCurrency' => 'RUB',
+            'availability' => !empty($lp['in_stock']) ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
+            'image' => $lpImage,
+            'seller' => ['@id' => $site['baseUrl'] . '#organization'],
+        ];
+        if ($lpPrice !== null) $lpItem['price'] = number_format($lpPrice, 0, '', '');
+        $offerCatalogItems[] = $lpItem;
+        $listingItems[] = [
+            '@type' => 'ListItem',
+            'position' => $i + 1,
+            'name' => $lp['name'] ?? ($lp['title'] ?? 'Позиция'),
+            'url' => $lpUrl,
+        ];
     }
+    $offerCatalog = [
+        '@type' => 'OfferCatalog',
+        'name' => $catDisplayName,
+        'itemListElement' => $offerCatalogItems,
+    ];
+    $categoryLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'CollectionPage',
+        '@id' => $canonicalAbs . '#page',
+        'name' => $catDisplayName,
+        'description' => $metaDescription,
+        'url' => $canonicalAbs,
+        'mainEntity' => $offerCatalog,
+    ];
+    echo json_encode($categoryLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    ?>
+    </script>
+    <script type="application/ld+json">
+    <?php
+    echo json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'ItemList',
+        'name' => $catDisplayName,
+        'itemListElement' => $listingItems,
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    ?>
     </script>
 
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style"
+    <link rel="preload" href="/public/assets/vendor/fontawesome/css/all.min.css" as="style"
         onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+        <link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css">
     </noscript>
 
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
@@ -672,13 +723,60 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
         <!-- Header -->
         <div class="mb-6 flex items-center gap-3">
             <h1 class="section-title">
-                <?= htmlspecialchars($subAliases[$subcategoryID]['display'] ?? ($subcategoryInfo['name'] ?? ($categoryInfo['title'] ?? 'Категория'))) ?><?= $subcategoryInfo ? '' : ' оптом' ?>
+                <?= htmlspecialchars($subAliases[$subcategoryID]['display'] ?? ($subcategoryInfo['name'] ?? ($categoryInfo['title'] ?? 'Категория'))) ?>
+                — купить в Москве: цена, резка, доставка
             </h1>
             <?php if ($totalItems > 0): ?>
                 <span class="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium bg-zinc-100 text-zinc-500 shrink-0">
                     <?= $totalItems ?>
                 </span>
             <?php endif; ?>
+        </div>
+
+        <!-- Conditions block -->
+        <div class="mb-6 rounded-xl border border-zinc-200 bg-white px-4 py-4">
+            <h2 class="text-sm font-semibold text-zinc-900 mb-3">Условия поставки</h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm text-zinc-600">
+                <li class="flex items-start gap-2"><span class="text-red-500">✓</span> Резка в размер</li>
+                <li class="flex items-start gap-2"><span class="text-red-500">✓</span> Доставка по Москве и МО</li>
+                <li class="flex items-start gap-2"><span class="text-red-500">✓</span> Самовывоз со склада</li>
+                <li class="flex items-start gap-2"><span class="text-red-500">✓</span> НДС 22%</li>
+                <li class="flex items-start gap-2"><span class="text-red-500">✓</span> Закрывающие документы</li>
+            </ul>
+        </div>
+
+        <!-- Trust block -->
+        <div class="mb-6 rounded-xl border border-zinc-200 bg-white px-4 py-4">
+            <h2 class="text-sm font-semibold text-zinc-900 mb-3">Контроль качества</h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-zinc-600">
+                <li>Тройной весовой контроль перед отгрузкой</li>
+                <li>Входной контроль и проверка соответствия заявленным параметрам</li>
+                <li>Фото/видео перед выездом по запросу</li>
+            </ul>
+            <p class="text-sm text-zinc-500 mt-3">
+                Подробнее — <a href="/guarantees" class="text-red-500 hover:underline">о гарантиях и документах</a>.
+            </p>
+        </div>
+
+        <!-- Price / availability summary -->
+        <div class="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl border border-zinc-200 bg-white px-4 py-3">
+                <div class="text-xs text-zinc-500 mb-1">Цена</div>
+                <div class="font-semibold text-zinc-900">
+                    <?= $minPriceLabel !== '' ? htmlspecialchars($minPriceLabel) : 'цена по запросу' ?>
+                </div>
+                <?php if ($minPriceLabel !== ''): ?><div class="text-xs text-zinc-400 mt-1">дата обновления: <?= date('d.m.Y') ?></div><?php endif; ?>
+            </div>
+            <div class="rounded-xl border border-zinc-200 bg-white px-4 py-3">
+                <div class="text-xs text-zinc-500 mb-1">Наличие</div>
+                <div class="font-semibold text-zinc-900"><?= $totalItems > 0 ? 'позиции в наличии / под заказ' : 'уточняйте у менеджера' ?></div>
+                <div class="text-xs text-zinc-400 mt-1">отгрузка 0–1 р.д.</div>
+            </div>
+            <div class="rounded-xl border border-zinc-200 bg-white px-4 py-3">
+                <div class="text-xs text-zinc-500 mb-1">Всего позиций</div>
+                <div class="font-semibold text-zinc-900"><?= $totalItems ?></div>
+                <div class="text-xs text-zinc-400 mt-1">резка в размер по запросу</div>
+            </div>
         </div>
 
         <!-- Subcategory Cards (shown when viewing parent category) -->

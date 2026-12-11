@@ -60,11 +60,11 @@ function estimateReadTime(string $content): int {
     <meta name="twitter:title" content="<?= htmlspecialchars($pageTitle) ?>">
     <meta name="twitter:description" content="<?= htmlspecialchars($pageDescription) ?>">
     <meta name="twitter:image" content="<?= htmlspecialchars($ogImage) ?>">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="author" content="<?= htmlspecialchars($site['company']) ?>">
     
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous">
     <link rel="preconnect" href="<?= $site['baseUrl'] ?>">
     <link rel="dns-prefetch" href="https://yandex.ru">
 
@@ -77,8 +77,8 @@ function estimateReadTime(string $content): int {
         '@context' => 'https://schema.org',
         '@graph' => [
             [
-                '@type' => 'LocalBusiness',
-                '@id' => $site['baseUrl'] . '#contact',
+                '@type' => 'Organization',
+                '@id' => $site['baseUrl'] . '#organization',
                 'name' => $org['name'],
                 'url' => $site['baseUrl'],
                 'telephone' => $org['telephone'],
@@ -92,24 +92,62 @@ function estimateReadTime(string $content): int {
                 '@id' => $site['baseUrl'] . '#website',
                 'url' => $site['baseUrl'],
                 'name' => $org['name'],
-                'potentialAction' => [
-                    '@type' => 'SearchAction',
-                    'target' => $site['baseUrl'] . '/search?q={search_term_string}',
-                    'query' => 'required name=search_term_string',
-                ],
             ],
         ],
     ];
     ?>
     <script type="application/ld+json"><?= json_encode($blogLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+    <?php
+    $blogListingItems = [];
+    $blogPosts = [];
+    foreach (array_slice($articles, 0, 103) as $i => $a) {
+        $url = $site['baseUrl'] . '/blog/' . ($a['slug'] ?? '');
+        $listingItem = [
+            '@type' => 'ListItem',
+            'position' => $i + 1,
+            'name' => $a['title'] ?? '',
+            'url' => $url,
+        ];
+        $blogListingItems[] = $listingItem;
+        $blogPosts[] = [
+            '@type' => 'BlogPosting',
+            'headline' => $a['title'] ?? '',
+            'url' => $url,
+            'datePublished' => $a['created_at'] ?? '',
+            'dateModified' => $a['updated_at'] ?? ($a['created_at'] ?? ''),
+            'description' => $a['metaDescription'] ?? ($a['excerpt'] ?? ''),
+        ];
+    }
+    $blogListingLd = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Blog',
+                '@id' => $site['baseUrl'] . '/blog#blog',
+                'name' => $pageTitle,
+                'description' => $pageDescription,
+                'url' => $site['baseUrl'] . '/blog',
+                'publisher' => ['@id' => $site['baseUrl'] . '#organization'],
+                'blogPost' => $blogPosts,
+            ],
+            [
+                '@type' => 'ItemList',
+                '@id' => $site['baseUrl'] . '/blog#itemlist',
+                'name' => 'Список статей блога',
+                'itemListElement' => $blogListingItems,
+            ],
+        ],
+    ];
+    ?>
+    <script type="application/ld+json"><?= json_encode($blogListingLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/catalog.css') ?>">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
     <link rel="preload" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>"></noscript>
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></noscript>
+    <link rel="preload" href="/public/assets/vendor/fontawesome/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css"></noscript>
     <?php include_once __DIR__ . '/../components/seo-head.php'; ?>
     
     <style>

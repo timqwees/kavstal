@@ -321,6 +321,9 @@ class Functions
         $site = self::site();
 
         $sameAs = [];
+        // Верифицированные профили (Яндекс.Карты; 2ГИС добавить после публикации карточки с Firm ID)
+        $sameAs[] = 'https://yandex.ru/maps/org/kav_stal/77064597089/';
+
         $tg = trim((string) ($site['telegram'] ?? ''));
         if ($tg !== '') {
             $sameAs[] = preg_match('#^https?://#i', $tg) ? $tg : 'https://t.me/' . ltrim($tg, '@');
@@ -355,6 +358,39 @@ class Functions
             'openingHours' => ['Mo-Fr 09:00-18:00', 'Sa 09:00-15:00'],
             'sameAs' => $sameAs,
         ];
+    }
+
+    /**
+     * Вернуть srcset-атрибуты, если рядом с исходным файлом лежат адаптивные варианты.
+     * Варианты именуются: original.webp.responsive-300.webp / -600 / -1200.
+     */
+    public static function responsiveImageAttributes(string $url, string $sizes = '(max-width: 640px) 300px, (max-width: 1024px) 600px, 1200px'): string
+    {
+        if ($url === '' || str_contains($url, 'unknown')) return '';
+        // PHP parse_url() на raw UTF-8 путях может портить кириллицу; relative /public/... берём как есть
+        if (str_starts_with($url, '/')) {
+            $path = $url;
+        } elseif (preg_match('#^https?://[^/]+(/.*)$#u', $url, $urlMatch)) {
+            $path = $urlMatch[1]; // не parse_url(): он портит raw UTF-8 в пути
+        } else {
+            $path = $url;
+        }
+        if ($path === '' || !str_starts_with($path, '/public/')) return '';
+        $root = dirname(__DIR__, 3);
+        $local = $root . rawurldecode($path);
+        if (!is_file($local)) return '';
+        $baseUrl = $url;
+        $srcset = [];
+        foreach ([300, 600, 1200] as $w) {
+            $suffix = '.responsive-' . $w . '.webp';
+            if (is_file($local . $suffix)) {
+                $srcset[] = htmlspecialchars($baseUrl . $suffix, ENT_QUOTES, 'UTF-8') . ' ' . $w . 'w';
+            }
+        }
+        if ($srcset === []) return '';
+        // Исходник также оставляем кандидатом (обычно 1200w+); без знания исходной ширины ставим 1200w
+        $srcset[] = htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . ' 1200w';
+        return ' srcset="' . implode(', ', array_unique($srcset)) . '" sizes="' . htmlspecialchars($sizes, ENT_QUOTES, 'UTF-8') . '"';
     }
 
     /**

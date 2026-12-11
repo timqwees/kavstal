@@ -70,7 +70,7 @@ if (preg_match('/\bRAL\s*(\d{4})\b/i', (string) $cardBrand, $mRal1)) {
                     <?php foreach ($cardImages as $imgIdx => $imgUrl): ?>
                         <div class="swiper-slide flex justify-center items-center">
                             <img <?= $idx === 0 && $imgIdx === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>
-                                src="<?= htmlspecialchars($imgUrl) ?>"
+                                src="<?= htmlspecialchars($imgUrl) ?>"<?= \Setting\route\function\Functions::responsiveImageAttributes((string) $imgUrl, '(max-width: 640px) 300px, (max-width: 1024px) 600px, 1200px') ?>
                                 alt="<?= $cardName ?> - фото <?= $imgIdx + 1 ?>" width="120" height="120" decoding="async"
                                 class="max-h-full max-w-full object-contain p-2" style="width: 100%;">
                         </div>
@@ -79,7 +79,7 @@ if (preg_match('/\bRAL\s*(\d{4})\b/i', (string) $cardBrand, $mRal1)) {
             </div>
         <?php else: ?>
             <img <?= $idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>
-                src="<?= htmlspecialchars($cardImages[0]) ?>" alt="<?= $cardName ?>" width="120" height="120" decoding="async"
+                src="<?= htmlspecialchars($cardImages[0]) ?>"<?= \Setting\route\function\Functions::responsiveImageAttributes((string) $cardImages[0], '(max-width: 640px) 300px, (max-width: 1024px) 600px, 1200px') ?> alt="<?= $cardName ?>" width="120" height="120" decoding="async"
                 class="max-h-full max-w-full object-contain p-2" style="width: 100%;">
         <?php endif; ?>
     </a>

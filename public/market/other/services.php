@@ -142,22 +142,22 @@ $services = [
         content="Резка металла от 50₽, гибка от 100₽, сварка от 300₽, порошковая покраска от 200₽/м².">
     <meta name="twitter:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/market.png">
 
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <link rel="canonical" href="<?php echo $site['baseUrl']; ?>/services">
 
     <link rel="icon" type="image/png" href="/public/assets/images/icons/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/public/assets/images/icons/favicon/favicon.svg" />
 
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous">
 
     <link rel="search" type="application/opensearchdescription+xml" title="КАВ СТАЛЬ" href="/opensearch.xml" />
 
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style"
+    <link rel="preload" href="/public/assets/vendor/fontawesome/css/all.min.css" as="style"
         onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+        <link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css">
     </noscript>
 
     <script type="application/ld+json">

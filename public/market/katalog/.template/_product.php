@@ -58,15 +58,18 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
     $ogImgSrc = (string) ($product['images'][0] ?? $ogImage);
     $ogImgAbs = preg_match('#^https?://#i', $ogImgSrc) ? $ogImgSrc : $site['baseUrl'] . $ogImgSrc;
     $org = \Setting\route\function\Functions::orgProfile();
+    // Жёсткий лимит snippet: title ≤65, description ≤170
+    $metaTitle = mb_strimwidth((string) ($product['seo']['metaTitle'] ?? $defaultTitle), 0, 65, '');
+    $metaDescription = mb_strimwidth((string) ($product['seo']['metaDescription'] ?? $defaultDescription), 0, 170, '');
     ?>
-    <title><?= htmlspecialchars($product['seo']['metaTitle'] ?? $defaultTitle) ?></title>
-    <meta name="description" content="<?= htmlspecialchars($product['seo']['metaDescription'] ?? $defaultDescription) ?>">
+    <title><?= htmlspecialchars($metaTitle) ?></title>
+    <meta name="description" content="<?= htmlspecialchars($metaDescription) ?>">
     <meta name="keywords" content="<?= htmlspecialchars(isset($product['seo']['keywords']) ? (is_array($product['seo']['keywords']) ? implode(', ', $product['seo']['keywords']) : (string)$product['seo']['keywords']) : $defaultKeywords) ?>">
     <link rel="canonical" href="<?= htmlspecialchars($canonicalAbs) ?>">
 
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="<?= htmlspecialchars($product['seo']['metaTitle'] ?? $defaultTitle) ?>">
-    <meta property="og:description" content="<?= htmlspecialchars($product['seo']['metaDescription'] ?? $defaultDescription) ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($metaTitle) ?>">
+    <meta property="og:description" content="<?= htmlspecialchars($metaDescription) ?>">
     <meta property="og:type" content="<?= $ogType ?>">
     <meta property="og:url" content="<?= htmlspecialchars($canonicalAbs) ?>">
     <meta property="og:image" content="<?= htmlspecialchars($ogImgAbs) ?>">
@@ -77,12 +80,12 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<?= htmlspecialchars($product['seo']['metaTitle'] ?? $defaultTitle) ?>">
-    <meta name="twitter:description" content="<?= htmlspecialchars($product['seo']['metaDescription'] ?? $defaultDescription) ?>">
+    <meta name="twitter:title" content="<?= htmlspecialchars($metaTitle) ?>">
+    <meta name="twitter:description" content="<?= htmlspecialchars($metaDescription) ?>">
     <meta name="twitter:image" content="<?= htmlspecialchars($ogImgAbs) ?>">
 
     <!-- Additional SEO Meta Tags -->
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="author" content="<?= htmlspecialchars($site['company'] ?? 'КАВ СТАЛЬ') ?>">
 
     <!-- favicon -->
@@ -95,7 +98,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
         href="<?php echo $site['baseUrl']; ?>/public/assets/images/icons/favicon/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="КАВ СТАЛЬ" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" as="style"
         onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
@@ -107,15 +110,16 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
         <link rel="stylesheet"
             href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
     </noscript>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preconnect" href="<?= $site['baseUrl'] ?>" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous">
+    <link rel="preconnect" href="<?= $site['baseUrl'] ?>" crossorigin="anonymous">
 
     <!-- Structured Data JSON-LD -->
     <script type="application/ld+json">
         {
         "@context": "https://schema.org",
         "@type": "Organization",
+        "@id": <?= json_encode($site['baseUrl'] . '#organization', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
         "name": <?= json_encode($site['company'], JSON_UNESCAPED_UNICODE); ?>,
         "url": <?= json_encode($site['baseUrl'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
         "logo": <?= json_encode($site['logo'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
@@ -255,6 +259,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                     'availability' => $product['in_stock'] ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
                     'seller' => [
                         '@type' => 'Organization',
+                        '@id' => $site['baseUrl'] . '#organization',
                         'name' => $site['company'],
                         'telephone' => $org['telephone'],
                         'email' => $site['email'],
@@ -305,10 +310,10 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
     </script>
 
     <!-- Font Awesome -->
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style"
+    <link rel="preload" href="/public/assets/vendor/fontawesome/css/all.min.css" as="style"
         onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+        <link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css">
     </noscript>
 
     <!-- Tailwind CSS -->
@@ -760,10 +765,30 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                     </div>
                 </div>
 
-                <!-- Rating + Stock -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="flex items-center gap-1">
-                        <span class="text-sm text-zinc-400">Уточняйте цену и наличие</span>
+                <!-- Stock + price hint -->
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium <?= !empty($product['in_stock']) ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' ?>">
+                        <?= !empty($product['in_stock']) ? 'В наличии' : 'Под заказ' ?>
+                    </span>
+                    <?php
+                    $firstUnitHint = array_key_first($product['units'] ?? []);
+                    $firstPriceHint = is_numeric($product['units'][$firstUnitHint] ?? null) ? (float) $product['units'][$firstUnitHint] : 0;
+                    ?>
+                    <?php if ($firstPriceHint > 0): ?>
+                        <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium bg-zinc-50 border border-zinc-200 text-zinc-700">
+                            <?= number_format($firstPriceHint, 0, '', ' ') ?> ₽<?= $firstUnitHint ? ' / ' . htmlspecialchars((string) $firstUnitHint) : '' ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Cutting CTA -->
+                <div class="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="font-semibold text-zinc-900">Нужна резка в размер?</div>
+                            <div class="text-sm text-zinc-500">Резка от 50 ₽/рез. Укажите размеры или пришлите чертёж.</div>
+                        </div>
+                        <a href="/services#cutting" class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-red-500 text-white font-semibold hover:bg-red-600 transition-colors shrink-0">Заказать резку</a>
                     </div>
                 </div>
 
@@ -994,7 +1019,15 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                                         <div class="flex justify-between py-3 border-b border-zinc-50">
                                             <span class="text-zinc-500 text-sm"><?= htmlspecialchars($label) ?></span>
                                             <span
-                                                class="font-medium text-zinc-900 text-sm text-right ml-2"><?= htmlspecialchars($value) ?></span>
+                                                class="font-medium text-zinc-900 text-sm text-right ml-2">
+                                                <?php if (mb_strtolower((string) $label) === 'гост' && $value !== ''): ?>
+                                                    <a href="/tools#gost-search" class="text-red-500 hover:underline"><?= htmlspecialchars((string) $value) ?></a>
+                                                <?php elseif ($value !== ''): ?>
+                                                    <?= htmlspecialchars((string) $value) ?>
+                                                <?php else: ?>
+                                                    <span class="text-zinc-400">По документации завода; сертификат ГОСТ/ТУ по запросу</span>
+                                                <?php endif; ?>
+                                            </span>
                                         </div>
                                 <?php endforeach; ?>
                             </div>
@@ -1140,6 +1173,49 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
         <?php endif; ?>
 
         </div>
+
+        <!-- Weight per meter + meters per ton -->
+        <section class="max-w-7xl mx-auto px-4 py-8" aria-labelledby="weight-title">
+            <h2 id="weight-title" class="section-title mb-3">Вес 1 м и «сколько метров в тонне»</h2>
+            <?php
+            $wName = mb_strtolower((string) ($product['name'] ?? $product['title'] ?? ''));
+            $wSizeRaw = (string) ($product['specs']['Размер'] ?? $product['specs']['диаметр'] ?? '');
+            $weightRows = [];
+            if (str_contains($wName, 'арматура') || str_contains($wName, 'круг') || str_contains($wName, 'катанка') || str_contains($wName, 'проволока')) {
+                preg_match_all('/\d+(?:[.,]\d+)?/u', $wSizeRaw, $wm);
+                $nums = array_map(fn($x) => (float) str_replace(',', '.', $x), $wm[0] ?? []);
+                $nums = array_values(array_filter($nums, fn($x) => $x > 0));
+                if (empty($nums)) {
+                    if (preg_match('/(\d+(?:[.,]\d+)?)\s*мм/u', $wName, $nm)) $nums[] = (float) str_replace(',', '.', $nm[1]);
+                }
+                foreach (array_unique($nums) as $d) {
+                    $kgM = 0.006165 * $d * $d;
+                    $weightRows[] = [$d . ' мм', $kgM, $kgM > 0 ? 1000 / $kgM : null];
+                }
+            } elseif (str_contains($wName, 'квадрат')) {
+                preg_match_all('/\d+(?:[.,]\d+)?/u', $wSizeRaw ?: $wName, $wm);
+                $nums = array_map(fn($x) => (float) str_replace(',', '.', $x), $wm[0] ?? []);
+                foreach (array_unique(array_filter($nums, fn($x) => $x > 0)) as $a) {
+                    $kgM = 0.00785 * $a * $a;
+                    $weightRows[] = [$a . '×' . $a . ' мм', $kgM, $kgM > 0 ? 1000 / $kgM : null];
+                }
+            }
+            ?>
+            <?php if ($weightRows): ?>
+                <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+                    <table class="w-full text-sm">
+                        <thead class="bg-zinc-50"><tr><th class="px-4 py-3 text-left">Размер</th><th class="px-4 py-3 text-right">Вес 1 м, кг</th><th class="px-4 py-3 text-right">Метров в тонне</th></tr></thead>
+                        <tbody class="divide-y">
+                            <?php foreach ($weightRows as $wr): ?>
+                                <tr><td class="px-4 py-3"><?= htmlspecialchars((string) $wr[0]) ?></td><td class="px-4 py-3 text-right"><?= number_format($wr[1], 3, '.', ' ') ?></td><td class="px-4 py-3 text-right"><?= $wr[2] !== null ? number_format($wr[2], 1, '.', ' ') : '—' ?></td></tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <p class="text-sm text-zinc-600">Вес 1 м, площадь и «сколько метров в тонне» для этого сортамента зависят от размера и профиля. Воспользуйтесь <a href="/tools#weight-calculator" class="text-red-500 hover:underline">калькулятором веса</a> или полной <a href="/blog/ves-metalloprokata-tablica" class="text-red-500 hover:underline">таблицей веса</a>; точную цифру подтвердит менеджер.</p>
+            <?php endif; ?>
+        </section>
 
         <!-- FAQ: типовые вопросы по металлопрокату -->
         <section class="max-w-7xl mx-auto px-4 py-10" aria-labelledby="faq-title">

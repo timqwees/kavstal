@@ -6,8 +6,8 @@
 
 ### Контактная информация
 - Полное наименование: ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ «КАВ СТАЛЬ»
-- Юридический адрес: г. Москва, пл. Семёновская, д. 7, к. 17, пом. 2/2
-- Фактический адрес: Проектируемый проезд №8342 вл. 5 (Хованская промзона)
+- Юридический / публикуемый адрес: г. Москва, пл. Семёновская, д. 7, к. 17, пом. 2/2, 105318
+- Адрес в разметке сайта: г. Москва, пл. Семёновская, д. 7, к. 17, пом. 2/2
 - Телефон: +7 (495) 989-24-20
 - Email: zakaz@kavstal.ru
 - Сайт: https://www.kavstal.ru
@@ -80,11 +80,11 @@
 7. Прямые цены от производителей
 8. Резка в размер без остатка
 
-## Блог — 100 горячих тем осень-зима 2026 (SEO, FAQPage/HowTo, перелинковка)
-- [Цены на металлопрокат осень-зима 2026: прогноз по арматуре, трубе, листу](https://www.kavstal.ru/blog/tseny-na-metalloprokat-osen-zima-2026-prognoz-po-armature-tr) — Справочник | цены металлопрокат 2026, прогноз, арматура цена, труба цена,
+## Блог — 101 статьи (SEO, FAQPage/HowTo, перелинковка)
+- [Цены на металлопрокат осень-зима 2026: прогноз по арматуре, трубе, листу](https://www.kavstal.ru/blog/tseny-na-metalloprokat-osen-zima-2026-prognoz-po-armature-tr) — Справочник | цены металлопрокат 2026, прогноз, арматура цена, труба цена, лист цена
 - [Почему дорожает металл в сентябре — что закупать сейчас](https://www.kavstal.ru/blog/pochemu-dorozhaet-metall-v-sentyabre-chto-zakupat-seychas) — Справочник | металл дорожает, сентябрь, закупка, цены
 - [Как хранить металлопрокат зимой на открытом складе](https://www.kavstal.ru/blog/kak-khranit-metalloprokat-zimoy-na-otkrytom-sklade) — Справочник | хранение металла зимой, склад, коррозия, консервация
-- [Зимнее бетонирование: какая арматура и добавки нужны при -15°](https://www.kavstal.ru/blog/zimnee-betonirovanie-kakaya-armatura-i-dobavki-nuzhny-pri-15) — Сортовой прокат | зимнее бетонирование, арматура зимой, добавки, фундамент зим
+- [Зимнее бетонирование: какая арматура и добавки нужны при -15°](https://www.kavstal.ru/blog/zimnee-betonirovanie-kakaya-armatura-i-dobavki-nuzhny-pri-15) — Сортовой прокат | зимнее бетонирование, арматура зимой, добавки, фундамент зимой
 - [Фундамент осенью: арматура, сетка, проволока — полный сметный расчет](https://www.kavstal.ru/blog/fundament-osenyu-armatura-setka-provoloka-polnyy-smetnyy-ras) — Сортовой прокат | фундамент осенью, арматура, сетка, проволока, смета
 - [Кровля под зиму: профнастил vs металлочерепица — что успеть смонтировать](https://www.kavstal.ru/blog/krovlya-pod-zimu-profnastil-vs-metallocherepitsa-chto-uspet) — Листовой прокат | кровля под зиму, профнастил, металлочерепица, монтаж
 - [Антикоррозийная защита металла перед зимой: грунт, оцинковка, покраска](https://www.kavstal.ru/blog/antikorroziynaya-zashchita-metalla-pered-zimoy-grunt-otsinko) — Услуги | антикоррозия, грунт, оцинковка, покраска металла
@@ -145,7 +145,6 @@
 - [Задвижки, фланцы — как подобрать по Ду](https://www.kavstal.ru/blog/zadvizhki-flantsy-kak-podobrat-po-du) — Трубопроводная арматура | задвижки фланцы Ду подбор
 - [ГОСТы на металлопрокат — полный список с расшифровкой](https://www.kavstal.ru/blog/gosty-na-metalloprokat-polnyy-spisok-s-rasshifrovkoy) — Справочник | ГОСТ металлопрокат список расшифровка
 - [Сортамент металлопроката — что это, таблицы](https://www.kavstal.ru/blog/sortament-metalloprokata-chto-eto-tablitsy) — Справочник | сортамент металлопроката что это
-- [Калькулятор веса металла — как считать без ошибок](https://www.kavstal.ru/blog/kalkulyator-vesa-metalla-kak-schitat-bez-oshibok) — Справочник | калькулятор веса металла
 - [Марки стали Ст3, 09Г2С, С245 — расшифровка](https://www.kavstal.ru/blog/marki-stali-st3-09g2s-s245-rasshifrovka) — Справочник | марки стали Ст3 09Г2С С245
 - [Распил, гибка, сварка, оцинковка — цены услуг КАВ СТАЛЬ](https://www.kavstal.ru/blog/raspil-gibka-svarka-otsinkovka-tseny-uslug-kav-stal) — Услуги | распил гибка сварка оцинковка цены
 - [Как проверить сертификат на металл — что должно быть](https://www.kavstal.ru/blog/kak-proverit-sertifikat-na-metall-chto-dolzhno-byt) — Справочник | проверить сертификат металл
@@ -181,18 +180,16 @@
 - [Проволока для увязки — расход](https://www.kavstal.ru/blog/provoloka-dlya-uvyazki-raskhod) — Сортовой прокат | проволока увязка расход
 - [Уголок для каркаса — 50 или 75](https://www.kavstal.ru/blog/ugolok-dlya-karkasa-50-ili-75) — Сортовой прокат | уголок каркас 50 75
 - [Чек-лист приемки металла на объекте — PDF от КАВ СТАЛЬ](https://www.kavstal.ru/blog/chek-list-priemki-metalla-na-obekte-pdf-ot-kav-stal) — Справочник | чек-лист приемка металла PDF
+- [Арматура: полное руководство по выбору, классам, ГОСТ и расчёту](https://www.kavstal.ru/blog/armatura-vidy-gost-kak-vybrat) — Сортовой прокат | арматура, А500С, А3, А1, ГОСТ 5781-82, ГОСТ 52544-2006, вес арматуры, купить арматуру, арматура для фундамента, диаметры
+- [Вес металлопроката: полная таблица и калькулятор расчёта массы](https://www.kavstal.ru/blog/ves-metalloprokata-tablica) — Справочник | вес металлопроката, таблица веса, погонный метр, расчёт массы, калькулятор металла, удельный вес стали
 
 ## Документы и реквизиты
 - ОГРН: 1257700303838
 - ИНН: 9719080724
-- Юридический адрес: г. Москва, пл. Семёновская, д. 7, к. 17, пом. 2/2
+- Юридический / публикуемый адрес: г. Москва, пл. Семёновская, д. 7, к. 17, пом. 2/2, 105318
 
 ## Sitemap
-- https://www.kavstal.ru/sitemap.xml (google)
-- https://www.kavstal.ru/ysitemap.xml (yandex)
-- https://www.kavstal.ru/sitemap-index.xml
-- https://www.kavstal.ru/rss.xml
-- https://www.kavstal.ru/feed.yml
+- https://www.kavstal.ru/sitemap.xml
 
 ## Аналитика
 - Google Tag Manager: GTM-KPHKLMXW

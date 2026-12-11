@@ -1,6 +1,19 @@
 <?php
 $site = Setting\route\function\Functions::site();
 $slug = $slug ?? ($_GET['slug'] ?? '');
+
+// Слитые дубли / старые адреса — одной 301-цепочкой на каноническую статью
+$blogRedirects = [
+    'stalnye-marok-stali' => 'marki-stali-st3-09g2s-s245-rasshifrovka',
+    'gost-na-metalloprokat-spisok' => 'gosty-na-metalloprokat-polnyy-spisok-s-rasshifrovkoy',
+    'kalkulyator-vesa-metalla-kak-schitat-bez-oshibok' => 'ves-metalloprokata-tablica',
+];
+if (isset($blogRedirects[$slug])) {
+    http_response_code(301);
+    header('Location: /blog/' . $blogRedirects[$slug], true, 301);
+    exit;
+}
+
 $articlesFile = __DIR__ . '/data/articles.json';
 $articles = [];
 if (file_exists($articlesFile)) {
@@ -17,6 +30,18 @@ if (!$article) {
 }
 
 $pageUrl = $site['baseUrl'] . '/blog/' . htmlspecialchars($article['slug']);
+
+$pageTitleSuffix = ' — Блог КАВ СТАЛЬ';
+$articleTitle = trim((string) ($article['title'] ?? ''));
+if (mb_strlen($articleTitle . $pageTitleSuffix) <= 65) {
+    $pageTitle = $articleTitle . $pageTitleSuffix;
+} elseif (mb_strlen($articleTitle) > 65) {
+    $pageTitle = mb_strimwidth($articleTitle, 0, 65, '…');
+} else {
+    $pageTitle = $articleTitle; // не режем заголовок, если без бренда он укладывается в 65
+}
+$pageDescription = mb_strimwidth(trim((string) ($article['metaDescription'] ?? $article['excerpt'] ?? '')), 0, 170, '');
+
 $rawImg = $article['image'] ?? '/public/assets/images/bgpage/product.png';
 $ogImg = (str_starts_with($rawImg, 'http://') || str_starts_with($rawImg, 'https://')) ? $rawImg : $site['baseUrl'] . $rawImg;
 $datePublished = $article['created_at'] ?? '';
@@ -96,6 +121,36 @@ function renderContent(string $text, array $contentImages = []): string {
 
 $contentHtml = renderContent($article['content'] ?? '', $article['contentImages'] ?? []);
 
+// Оглавление с якорями + TL;DR
+$tocItems = [];
+$tocUsed = [];
+$contentHtml = preg_replace_callback('/<h2>(.*?)<\/h2>/su', function ($m) use (&$tocItems, &$tocUsed) {
+    $titlePlain = trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    if ($titlePlain === '') return $m[0];
+    $anchor = \Setting\route\function\Functions::slugify($titlePlain);
+    if ($anchor === '') $anchor = 'section';
+    $base = $anchor;
+    $n = 2;
+    while (isset($tocUsed[$anchor])) {
+        $anchor = $base . '-' . $n;
+        $n++;
+    }
+    $tocUsed[$anchor] = true;
+    $tocItems[] = ['title' => $titlePlain, 'anchor' => $anchor];
+    return '<h2 id="' . htmlspecialchars($anchor, ENT_QUOTES, 'UTF-8') . '">' . $m[1] . '</h2>';
+}, $contentHtml) ?? $contentHtml;
+
+$tldrRaw = trim(strip_tags((string) ($article['excerpt'] ?? '')));
+if ($tldrRaw === '') {
+    $tldrRaw = trim(strip_tags((string) ($article['content'] ?? '')));
+    // Убираем markdown-символы таблиц/списков, чтобы короткий лид был читаемым
+    $tldrRaw = preg_replace('/[#*|>`-]+/u', ' ', $tldrRaw) ?? $tldrRaw;
+}
+$tldrWords = preg_split('/\s+/u', trim($tldrRaw), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+if (count($tldrWords) > 75) $tldrWords = array_slice($tldrWords, 0, 75);
+$tldr = trim(implode(' ', $tldrWords));
+if ($tldr !== '' && !preg_match('/[.!?…]$/u', $tldr)) $tldr .= '…';
+
 $articleTags = array_map('trim', array_filter(array_map('trim', explode(',', $article['tags'] ?? '')), fn($t) => $t !== ''));
 $related = [];
 foreach ($articles as $a) {
@@ -146,13 +201,14 @@ $readTime = estimateReadTime($article['content'] ?? '');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($article['title'] . ' — Блог КАВ СТАЛЬ') ?></title>
-    <meta name="description" content="<?= htmlspecialchars($article['metaDescription'] ?? $article['excerpt'] ?? '') ?>">
+    <title><?= htmlspecialchars($pageTitle) ?></title>
+    <meta name="description" content="<?= htmlspecialchars($pageDescription) ?>">
+    <meta name="abstract" content="<?= htmlspecialchars(isset($tldr) ? $tldr : ($article['excerpt'] ?? '')) ?>">
     <meta name="keywords" content="<?= htmlspecialchars($article['tags'] ?? '') ?>">
     <link rel="canonical" href="<?= htmlspecialchars($pageUrl) ?>">
     <link rel="alternate" type="application/rss+xml" title="Блог КАВ СТАЛЬ — RSS" href="<?= htmlspecialchars($site['baseUrl'] . '/rss.xml') ?>">
-    <meta property="og:title" content="<?= htmlspecialchars($article['title'] . ' — Блог КАВ СТАЛЬ') ?>">
-    <meta property="og:description" content="<?= htmlspecialchars($article['metaDescription'] ?? $article['excerpt'] ?? '') ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($pageTitle) ?>">
+    <meta property="og:description" content="<?= htmlspecialchars($pageDescription) ?>">
     <meta property="og:type" content="article">
     <meta property="og:url" content="<?= htmlspecialchars($pageUrl) ?>">
     <meta property="og:locale" content="ru_RU">
@@ -161,14 +217,14 @@ $readTime = estimateReadTime($article['content'] ?? '');
     <meta property="article:modified_time" content="<?= htmlspecialchars($dateModified) ?>">
     <?php if (!empty($article['category'])): ?><meta property="article:section" content="<?= htmlspecialchars($article['category']) ?>"><?php endif; ?>
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<?= htmlspecialchars($article['title'] . ' — Блог КАВ СТАЛЬ') ?>">
+    <meta name="twitter:title" content="<?= htmlspecialchars($pageTitle) ?>">
     <meta name="twitter:description" content="<?= htmlspecialchars($article['metaDescription'] ?? $article['excerpt'] ?? '') ?>">
     <meta name="twitter:image" content="<?= htmlspecialchars($ogImg) ?>">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="author" content="<?= htmlspecialchars($article['author'] ?? $site['company']) ?>">
 
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous">
     <link rel="preconnect" href="<?= $site['baseUrl'] ?>">
 
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
@@ -176,8 +232,8 @@ $readTime = estimateReadTime($article['content'] ?? '');
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
     <link rel="preload" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>"></noscript>
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></noscript>
+    <link rel="preload" href="/public/assets/vendor/fontawesome/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css"></noscript>
     <?php include_once __DIR__ . '/../components/seo-head.php'; ?>
     
     <style>
@@ -290,6 +346,28 @@ $readTime = estimateReadTime($article['content'] ?? '');
             border: 1px solid #e5e7eb;
         }
         .btn-cta--outline:hover { background: #f9fafb; border-color: #d1d5db; }
+
+        .article-tldr {
+            margin-top: 24px;
+            padding: 14px 16px;
+            border-left: 4px solid #dc2626;
+            background: #fff;
+            border-radius: 10px;
+        }
+        .article-tldr strong { display:block; margin-bottom:6px; color:#111827; }
+        .article-tldr p { margin:0; color:#4b5563; }
+        .article-toc {
+            margin: 18px 0 24px;
+            padding: 14px 16px;
+            background:#fff;
+            border:1px solid #e5e7eb;
+            border-radius:10px;
+            font-size:14px;
+        }
+        .article-toc strong { display:block; margin-bottom:8px; color:#111827; }
+        .article-toc ol { margin:0; padding-left:20px; }
+        .article-toc li { margin:4px 0; }
+        .article-toc a { color:#b91c1c; }
 
         /* ── Article Body ──────────────────────────────────── */
         .article-body {
@@ -654,8 +732,22 @@ $readTime = estimateReadTime($article['content'] ?? '');
 
                     <h1 class="article-title" itemprop="headline"><?= htmlspecialchars($article['title']) ?></h1>
 
-                    <?php if (!empty($article['excerpt'])): ?>
-                    <p class="article-excerpt" itemprop="description"><?= htmlspecialchars($article['excerpt']) ?></p>
+                    <?php if ($tldr !== ''): ?>
+                    <section class="article-tldr" aria-label="Коротко">
+                        <strong>Коротко</strong>
+                        <p itemprop="description"><?= htmlspecialchars($tldr) ?></p>
+                    </section>
+                    <?php endif; ?>
+
+                    <?php if (!empty($tocItems)): ?>
+                    <nav class="article-toc" aria-label="Оглавление">
+                        <strong>Оглавление</strong>
+                        <ol>
+                            <?php foreach ($tocItems as $tocItem): ?>
+                                <li><a href="#<?= htmlspecialchars($tocItem['anchor']) ?>"><?= htmlspecialchars($tocItem['title']) ?></a></li>
+                            <?php endforeach; ?>
+                        </ol>
+                    </nav>
                     <?php endif; ?>
 
                     <div class="article-author-row">
@@ -683,6 +775,48 @@ $readTime = estimateReadTime($article['content'] ?? '');
                     </div>
                     <?php endif; ?>
                     <div class="article-body" id="article-body"><?= $contentHtml ?></div>
+
+                    <?php
+                    $articleHay = mb_strtolower(($article['title'] ?? '') . ' ' . ($article['tags'] ?? '') . ' ' . ($article['content'] ?? ''));
+                    $articleCatalogMap = [
+                        'арматура' => ['Арматура', '/market/katalog/armatura'],
+                        'труба' => ['Трубы', '/market/katalog/truby'],
+                        'трубы' => ['Трубы', '/market/katalog/truby'],
+                        'лист' => ['Листовой прокат', '/market/katalog/listovoy-prokat'],
+                        'балка' => ['Балки', '/market/katalog/balki'],
+                        'швеллер' => ['Швеллер', '/market/katalog/shveller'],
+                        'уголок' => ['Уголок', '/market/katalog/ugolok'],
+                        'профнастил' => ['Профнастил', '/market/katalog/profnastil'],
+                        'сетка' => ['Сетка', '/market/katalog/setka'],
+                    ];
+                    $articleCatalogLinks = [];
+                    $articleCatalogUrls = [];
+                    foreach ($articleCatalogMap as $kw => $link) {
+                        if (str_contains($articleHay, $kw) && !isset($articleCatalogUrls[$link[1]])) {
+                            $articleCatalogLinks[] = $link;
+                            $articleCatalogUrls[$link[1]] = true;
+                            if (count($articleCatalogLinks) >= 3) break;
+                        }
+                    }
+                    if (count($articleCatalogLinks) < 3) {
+                        foreach ([['Арматура','/market/katalog/armatura'], ['Трубы','/market/katalog/truby'], ['Листовой прокат','/market/katalog/listovoy-prokat']] as $link) {
+                            if (!isset($articleCatalogUrls[$link[1]])) {
+                                $articleCatalogLinks[] = $link;
+                                $articleCatalogUrls[$link[1]] = true;
+                                if (count($articleCatalogLinks) >= 3) break;
+                            }
+                        }
+                    }
+                    ?>
+                    <section class="article-related-catalog" style="margin-top:28px;padding:18px;border:1px solid #e5e7eb;border-radius:12px;background:#fff">
+                        <h2 class="section-title" style="margin-bottom:12px">Подобрать по теме в каталоге</h2>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+                            <?php foreach ($articleCatalogLinks as $acl): ?>
+                                <a href="<?= htmlspecialchars($acl[1]) ?>" class="article-cat-chip"><?= htmlspecialchars($acl[0]) ?></a>
+                            <?php endforeach; ?>
+                        </div>
+                        <a href="/contacts#specForm" class="btn-cta" style="display:inline-flex;padding:10px 16px;border-radius:10px;background:#dc2626;color:#fff;text-decoration:none;font-weight:600">Загрузить спецификацию и получить расчёт</a>
+                    </section>
 
                     <!-- Tags -->
                     <?php if (!empty($article['tags'])): ?>
@@ -880,19 +1014,27 @@ document.addEventListener('DOMContentLoaded', function() {
 <script type="application/ld+json">
 {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     "headline": <?= json_encode($article['title'], JSON_UNESCAPED_UNICODE) ?>,
     "description": <?= json_encode($article['metaDescription'] ?? $article['excerpt'] ?? '', JSON_UNESCAPED_UNICODE) ?>,
     "image": <?= json_encode($ogImg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
-    "author": { "@type": "Organization", "name": <?= json_encode($article['author'] ?? $site['company'], JSON_UNESCAPED_UNICODE) ?> },
+    "author": {
+        "@type": "Person",
+        "name": <?= json_encode($article['author'] ?? $site['company'], JSON_UNESCAPED_UNICODE) ?>,
+        "jobTitle": "Специалист по металлопрокату"
+    },
     "publisher": {
         "@type": "Organization",
+        "@id": <?= json_encode($site['baseUrl'] . '#organization', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
         "name": <?= json_encode($site['company'], JSON_UNESCAPED_UNICODE) ?>,
         "logo": { "@type": "ImageObject", "url": <?= json_encode($site['baseUrl'] . '/public/assets/images/icons/favicon/favicon.svg', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?> }
     },
     "datePublished": <?= json_encode($datePublished, JSON_UNESCAPED_UNICODE) ?>,
     "dateModified": <?= json_encode($dateModified, JSON_UNESCAPED_UNICODE) ?>,
-    "url": <?= json_encode($pageUrl, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+    "url": <?= json_encode($pageUrl, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
+    "mainEntityOfPage": { "@type": "WebPage", "@id": <?= json_encode($pageUrl, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?> },
+    "articleSection": <?= json_encode($article['category'] ?? 'Металлопрокат', JSON_UNESCAPED_UNICODE) ?>,
+    "wordCount": <?= count(preg_split('/\s+/u', trim(strip_tags($article['content'] ?? '')), -1, PREG_SPLIT_NO_EMPTY) ?: []) ?>
 }
 </script>
 <?php

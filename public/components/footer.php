@@ -124,7 +124,7 @@ $phone_clean = '+' . ltrim(preg_replace('/[^0-9]/', '', $siteInfo['phone_clean']
               class="text-sm text-gray-600 hover:text-red-600 transition-colors">Виды арматуры</a></li>
           <li><a href="/blog/ves-metalloprokata-tablica"
               class="text-sm text-gray-600 hover:text-red-600 transition-colors">Вес металлопроката</a></li>
-          <li><a href="/blog/gost-na-metalloprokat-spisok"
+          <li><a href="/blog/gosty-na-metalloprokat-polnyy-spisok-s-rasshifrovkoy"
               class="text-sm text-gray-600 hover:text-red-600 transition-colors">ГОСТ на металл</a></li>
         </ul>
       </div>
@@ -183,7 +183,7 @@ $phone_clean = '+' . ltrim(preg_replace('/[^0-9]/', '', $siteInfo['phone_clean']
     <!-- Bottom -->
     <div class="border-t border-gray-200 mt-8 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
       <p class="text-xs text-gray-400">© <?= date('Y') ?> <?= htmlspecialchars($siteInfo['company'] ?? 'КАВ СТАЛЬ') ?> |
-        ИНН: 9719080724</p>
+        ИНН: 9719080724 · ОГРН: 1257700303838 · 105318, Москва, пл. Семёновская, д. 7, к. 17, пом. 2/2</p>
       <div class="flex flex-wrap gap-4 text-xs">
         <a href="/about" class="text-gray-400 hover:text-red-600 transition-colors">О компании</a>
         <a href="/guarantees" class="text-gray-400 hover:text-red-600 transition-colors">Гарантии</a>
@@ -191,6 +191,7 @@ $phone_clean = '+' . ltrim(preg_replace('/[^0-9]/', '', $siteInfo['phone_clean']
         <a href="/delivery-map" class="text-gray-400 hover:text-red-600 transition-colors">Карта отгрузок</a>
         <a href="/contacts" class="text-gray-400 hover:text-red-600 transition-colors">Контакты</a>
         <a href="/blog" class="text-gray-400 hover:text-red-600 transition-colors">Блог</a>
+        <a href="/tools" class="text-gray-400 hover:text-red-600 transition-colors">Калькуляторы</a>
       </div>
     </div>
     <div class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-center gap-2 text-xs text-gray-400">

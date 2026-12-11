@@ -25,7 +25,7 @@
     <meta name="twitter:description" content="Условия доставки и способы оплаты металлопроката">
     <meta name="twitter:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/main.jpg">
 
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <link rel="canonical" href="<?php echo $site['baseUrl']; ?>/delivery">
 
     <link rel="icon" type="image/png"
@@ -34,19 +34,19 @@
         href="<?php echo $site['baseUrl']; ?>/public/assets/images/icons/favicon/favicon.svg" />
 
     <!-- Resource Hints -->
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="preconnect" href="<?php echo $site['baseUrl']; ?>" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous">
+    <link rel="preconnect" href="<?php echo $site['baseUrl']; ?>" crossorigin="anonymous">
 
     <!-- OpenSearch -->
     <link rel="search" type="application/opensearchdescription+xml" title="КАВ СТАЛЬ"
         href="<?php echo $site['baseUrl']; ?>/opensearch.xml" />
 
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style"
+    <link rel="preload" href="/public/assets/vendor/fontawesome/css/all.min.css" as="style"
         onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+        <link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css">
     </noscript>
 
     <!-- Schema.org Delivery Charges -->

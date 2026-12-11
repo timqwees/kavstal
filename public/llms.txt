@@ -13,23 +13,29 @@
 ## Контакты
 - Телефон: +7 (495) 989-24-20
 - Email: zakaz@kavstal.ru
-- Адрес: г. Москва, ул. Семёновская площадь, дом 7
-- Режим работы: Пн-Пт: 9:00-18:00, Сб: 9:00-15:00
+- Адрес: г. Москва, пл. Семёновская, д. 7, к. 17, пом. 2/2, 105318
+- Режим работы: Пн-Пт: 09:00-18:00, Сб: 09:00-15:00, Вс: выходной
 
-## Категории металлопроката
-- Сортовой прокат (арматура, балка, швеллер, уголок, круг, квадрат, полоса)
-- Листовой прокат (лист г/к, лист х/к, рифленый лист, просечно-вытяжной лист)
-- Трубы (электросварные, водогазопроводные, профильные, нержавеющие)
-- Нержавеющая сталь
-- Качественные стали
-- Цветные металлы (алюминий, медь, латунь, дюраль)
-- Профнастил
-- Крепеж и метизы
-- Инженерные системы
-- Водосточные системы
-- Резка металла
-- Газгольдерное оборудование
-- Труба обечайка
+## Категории металлопроката (19 разделов)
+- [Водосточная система](https://www.kavstal.ru/market/katalog/vodostochnaya-sistema)
+- [Уголок](https://www.kavstal.ru/market/katalog/ugolok)
+- [Цветные металлы](https://www.kavstal.ru/market/katalog/tsvetnye-metally)
+- [Трубы](https://www.kavstal.ru/market/katalog/truby)
+- [Трубопроводная арматура](https://www.kavstal.ru/market/katalog/truboprovodnaya-armatura)
+- [Швеллер](https://www.kavstal.ru/market/katalog/shveller)
+- [Сетка](https://www.kavstal.ru/market/katalog/setka)
+- [Проволока](https://www.kavstal.ru/market/katalog/provoloka)
+- [Профнастил](https://www.kavstal.ru/market/katalog/profnastil)
+- [Полимеры и технические материалы](https://www.kavstal.ru/market/katalog/polimery-i-tekhnicheskie-materialy)
+- [Нержавеющая сталь](https://www.kavstal.ru/market/katalog/nerzhaveyushchaya-stal)
+- [Листовой прокат](https://www.kavstal.ru/market/katalog/listovoy-prokat)
+- [Круг, квадрат, полоса](https://www.kavstal.ru/market/katalog/krug-kvadrat-polosa)
+- [Крепёж и метизы](https://www.kavstal.ru/market/katalog/krepezh-i-metizy)
+- [Качественные и специальные стали](https://www.kavstal.ru/market/katalog/kachestvennye-i-spetsialnye-stali)
+- [Изделия и проектные позиции](https://www.kavstal.ru/market/katalog/izdeliya-i-proektnye-pozitsii)
+- [Детали трубопроводов](https://www.kavstal.ru/market/katalog/detali-truboprovodov)
+- [Балки](https://www.kavstal.ru/market/katalog/balki)
+- [Арматура](https://www.kavstal.ru/market/katalog/armatura)
 
 ## Блог (топ-10 горячих)
 - [Цены на металлопрокат осень-зима 2026: прогноз по арматуре, трубе, листу](https://www.kavstal.ru/blog/tseny-na-metalloprokat-osen-zima-2026-prognoz-po-armature-tr)
@@ -43,5 +49,5 @@
 - [Доставка металла в МО зимой: как не встать из-за снега (кейс КАВ СТАЛЬ)](https://www.kavstal.ru/blog/dostavka-metalla-v-mo-zimoy-kak-ne-vstat-iz-za-snega-keys-ka)
 - [Резка металла в размер осенью — экономия на отходах](https://www.kavstal.ru/blog/rezka-metalla-v-razmer-osenyu-ekonomiya-na-otkhodakh)
 
-Полный список 100 статей: https://www.kavstal.ru/llms-full.txt
-RSS: https://www.kavstal.ru/rss.xml | Sitemap: https://www.kavstal.ru/sitemap.xml
+Полный список 101 статей: https://www.kavstal.ru/llms-full.txt
+Sitemap: https://www.kavstal.ru/sitemap.xml

@@ -1,0 +1,28 @@
+{
+  "name": "КАВ СТАЛЬ",
+  "type": "website",
+  "version": "1.0.0",
+  "url": "https://www.kavstal.ru",
+  "description": "Комплексное снабжение металлопрокатом. Каталог, цены, наличие, сертификаты ГОСТ, резка в размер, доставка по России.",
+  "contact": {
+    "telephone": "+74959892420",
+    "email": "zakaz@kavstal.ru",
+    "address": "г. Москва, пл. Семёновская, д. 7, к. 17, пом. 2/2, 105318"
+  },
+  "resources": {
+    "llms_txt": "https://www.kavstal.ru/llms.txt",
+    "llms_full_txt": "https://www.kavstal.ru/llms-full.txt",
+    "sitemap_xml": "https://www.kavstal.ru/sitemap.xml",
+    "rss_xml": "https://www.kavstal.ru/rss.xml",
+    "feed_yml": "https://www.kavstal.ru/feed.yml"
+  },
+  "capabilities": [
+    "catalog",
+    "pricing",
+    "availability",
+    "quote_request",
+    "specification_upload",
+    "documents",
+    "delivery"
+  ]
+}

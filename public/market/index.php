@@ -26,20 +26,20 @@ $noindexMarket = $hasFilters || $marketPage > 1;
     <meta name="twitter:title" content="КАВ СТАЛЬ | Поставки металлопроката">
     <meta name="twitter:description" content="Поставки металлопроката по Москве и МО.">
     <meta name="twitter:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/market.png">
-    <meta name="robots" content="<?= $noindexMarket ? 'noindex, follow' : 'index, follow' ?>">
+    <meta name="robots" content="<?= $noindexMarket ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' ?>">
     <meta name="author" content="ООО 'КАВ Сталь'">
     <meta name="keywords" content="металлопрокат, арматура, балка, круг, лист, труба, Москва, МО, ГОСТ, КАВ СТАЛЬ">
     <link rel="canonical" href="<?php echo $site['baseUrl']; ?>/market">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap"></noscript>
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap"></noscript>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous">
     <link rel="preconnect" href="<?php echo $site['baseUrl']; ?>">
-    <link rel="preconnect" href="<?php echo $site['baseUrl']; ?>" crossorigin>
+    <link rel="preconnect" href="<?php echo $site['baseUrl']; ?>" crossorigin="anonymous">
     <link rel="search" type="application/opensearchdescription+xml" title="КАВ СТАЛЬ" href="<?php echo $site['baseUrl']; ?>/opensearch.xml" />
     <link rel="alternate" type="application/rss+xml" title="КАВ СТАЛЬ — Металлопрокат в Москве" href="<?php echo $site['baseUrl']; ?>/rss.xml" />
     <link rel="icon" type="image/png" href="<?php echo $site['baseUrl']; ?>/public/assets/images/icons/favicon/favicon-96x96.png" sizes="96x96" />
@@ -52,7 +52,7 @@ $noindexMarket = $hasFilters || $marketPage > 1;
         "@context": "https://schema.org",
         "@graph": [
             {
-                "@type": "LocalBusiness", "@id": <?= json_encode($site['baseUrl'] . '#business', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
+                "@type": "Organization", "@id": <?= json_encode($site['baseUrl'] . '#organization', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
                 "name": "КАВ СТАЛЬ", "url": <?= json_encode($site['baseUrl'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
                 "telephone": <?= json_encode($orgProfile['telephone'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>, "email": "<?= $site['email'] ?>",
                 "address": <?= json_encode($orgProfile['address'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
@@ -68,14 +68,13 @@ $noindexMarket = $hasFilters || $marketPage > 1;
             {
                 "@type": "WebSite", "@id": <?= json_encode($site['baseUrl'] . '#website', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
                 "url": <?= json_encode($site['baseUrl'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
-                "name": "КАВ СТАЛЬ",
-                "potentialAction": { "@type": "SearchAction", "target": <?= json_encode($site['baseUrl'] . '/market?search={search_term_string}', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>, "query": "required name=search_term_string" }
+                "name": "КАВ СТАЛЬ"
             }
         ]
     }
     </script>
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"></noscript>
+    <link rel="preload" href="/public/assets/vendor/fontawesome/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css"></noscript>
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
     <script src="<?= \Setting\route\function\Functions::assetVer('/public/assets/scripts/components/cart-favorites.min.js') ?>" defer></script>
