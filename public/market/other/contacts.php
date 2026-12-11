@@ -47,38 +47,38 @@
     </noscript>
 
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "<?= htmlspecialchars($site['company']) ?>",
-        "url": "<?= $site['baseUrl'] ?>",
-        "logo": "<?= $site['baseUrl'] ?>/public/assets/images/icons/logo/logo.webp",
-        "description": "Компания <?= htmlspecialchars($site['company']) ?> — поставщик металлопроката в Москве и Московской области",
-        "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "<?= htmlspecialchars($site['address']) ?>",
-            "addressLocality": "Москва",
-            "addressCountry": "RU"
-        },
-        "contactPoint": [
-            {
-                "@type": "ContactPoint",
-                "telephone": "<?= htmlspecialchars($site['phone_clean'] ?? '+' . ltrim(preg_replace('/[^0-9]/', '', $site['phone_clean'] ?? $site['phone'] ?? '+74959892420'), '0+')) ?>",
-                "contactType": "sales",
-                "areaServed": "RU",
-                "availableLanguage": ["Russian"]
-            },
-            {
-                "@type": "ContactPoint",
-                "telephone": "<?= htmlspecialchars($site['phone_clean'] ?? '+' . ltrim(preg_replace('/[^0-9]/', '', $site['phone_clean'] ?? $site['phone'] ?? '+74959892420'), '0+')) ?>",
-                "contactType": "customer service",
-                "areaServed": "RU",
-                "availableLanguage": ["Russian"]
-            }
+    <?php
+    $org = \Setting\route\function\Functions::orgProfile();
+    $contactLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => $site['company'],
+        'url' => $site['baseUrl'],
+        'logo' => $org['logo'],
+        'description' => 'Компания ' . $site['company'] . ' — комплексное снабжение металлопрокатом в Москве и Московской области',
+        'address' => $org['address'],
+        'contactPoint' => [
+            [
+                '@type' => 'ContactPoint',
+                'telephone' => $org['telephone'],
+                'contactType' => 'sales',
+                'areaServed' => 'RU',
+                'availableLanguage' => ['Russian'],
+            ],
+            [
+                '@type' => 'ContactPoint',
+                'telephone' => $org['telephone'],
+                'contactType' => 'customer service',
+                'areaServed' => 'RU',
+                'availableLanguage' => ['Russian'],
+            ],
         ],
-        "email": "<?= htmlspecialchars($site['email']) ?>",
-        "telephone": "<?= htmlspecialchars($site['phone']) ?>"
-    }
+        'email' => $org['email'],
+        'telephone' => $org['telephone'],
+        'sameAs' => $org['sameAs'],
+    ];
+    echo json_encode($contactLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    ?>
     </script>
     <?php include_once __DIR__ . "/../../components/seo-head.php"; ?>
 </head>
@@ -123,7 +123,7 @@
                                 <p class="text-sm text-gray-500 mb-1">Телефон</p>
                                 <a href="tel:<?= htmlspecialchars('+' . ltrim(preg_replace('/[^0-9]/', '', $site['phone_clean'] ?? $site['phone'] ?? '+74959892420'), '0+')) ?>"
                                     class="text-xl font-bold text-gray-900 hover:text-red-500 transition"><?= htmlspecialchars($site['phone']) ?></a>
-                                <p class="text-sm text-gray-500 mt-1">Звоните ежедневно с 9:00 до 18:00</p>
+                                <p class="text-sm text-gray-500 mt-1"><?= htmlspecialchars($site['workingHours'] ?? 'Пн-Пт: 9:00-18:00, Сб: 9:00-15:00') ?></p>
                             </div>
                         </div>
 
@@ -159,7 +159,7 @@
                             </div>
                             <div>
                                 <p class="text-sm text-gray-500 mb-1">Режим работы</p>
-                                <p class="text-lg font-medium text-gray-900">09:00 - 18:00</p>
+                                <p class="text-lg font-medium text-gray-900"><?= htmlspecialchars($site['workingHours'] ?? 'Пн-Пт: 9:00-18:00, Сб: 9:00-15:00') ?></p>
                                 <p class="text-sm text-gray-500 mt-1">Вс: выходной</p>
                             </div>
                         </div>

@@ -50,46 +50,39 @@
     </noscript>
 
     <!-- Schema.org Organization -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "КАВ СТАЛЬ",
-        "legalName": "ООО «КАВ Сталь»",
-        "url": "<?php echo $site['baseUrl']; ?>/about",
-        "logo": "<?php echo $site['baseUrl']; ?>/public/assets/images/icons/logo/logo.webp",
-        "description": "ООО КАВ СТАЛЬ — поставщик металлопроката и промышленных материалов в Москве и Московской области",
-        "foundingDate": "2025",
-        "areaServed": "Москва и Московская область",
-        "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "ул. Семёновская площадь, д. 7, офис 412",
-            "addressLocality": "Москва",
-            "postalCode": "115035",
-            "addressCountry": "RU"
-        },
-        "contactPoint": {
-            "@type": "ContactPoint",
-            "telephone": "+7-495-989-24-20",
-            "contactType": "sales",
-            "availableLanguage": ["Russian"],
-            "areaServed": "RU",
-            "hoursAvailable": {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-                "opens": "09:00",
-                "closes": "18:00"
-            }
-        },
-        "email": "<?= $site['email'] ?>",
-        "telephone": "+7 (495) 989-24-20",
-        "sameAs": [],
-        "areaServed": {
-            "@type": "City",
-            "name": "Москва и Московская область"
-        }
-    }
-    </script>
+    <?php
+    $org = \Setting\route\function\Functions::orgProfile();
+    $orgLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => $org['name'],
+        'legalName' => $org['legalName'],
+        'url' => $site['baseUrl'] . '/about',
+        'logo' => $org['logo'],
+        'description' => 'ООО «КАВ Сталь» — комплексное снабжение металлопрокатом и промышленными материалами в Москве и Московской области',
+        'foundingDate' => '2025',
+        'areaServed' => ['Москва и Московская область', 'Россия'],
+        'address' => $org['address'],
+        'contactPoint' => [
+            '@type' => 'ContactPoint',
+            'telephone' => $org['telephone'],
+            'contactType' => 'sales',
+            'availableLanguage' => ['Russian'],
+            'areaServed' => 'RU',
+            'hoursAvailable' => [
+                '@type' => 'OpeningHoursSpecification',
+                'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+                'opens' => '09:00',
+                'closes' => '18:00',
+            ],
+        ],
+        'email' => $org['email'],
+        'telephone' => $org['telephone'],
+        'sameAs' => $org['sameAs'],
+    ];
+    ?>
+    <script
+        type="application/ld+json"><?= json_encode($orgLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
     <?php include_once __DIR__ . "/../../components/seo-head.php"; ?>
 </head>
 
@@ -154,9 +147,9 @@
                 <h2 class="section-title mb-6">Кто мы</h2>
                 <div class="prose text-gray-600 space-y-4">
                     <p>
-                        ООО «КАВ Сталь» (ИНН 9719080724) — поставщик металлопроката и промышленных материалов.
-                        Работаем с проверенными производителями и поставщиками, подбираем продукцию
-                        по марке, ГОСТу, размерам и бюджету.
+                        ООО «КАВ Сталь» (ИНН 9719080724) — комплексное снабжение металлопрокатом
+                        и промышленными материалами. Работаем с заводами-производителями и отгружаем
+                        по всей России, подбираем продукцию по марке, ГОСТу, размерам и бюджету.
                     </p>
                     <p>
                         Организуем обработку, комплектацию документов и доставку по Москве, Московской области

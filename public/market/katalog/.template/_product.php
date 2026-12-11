@@ -52,18 +52,24 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
         $ogType = 'product';
         $ogImage = '/public/assets/images/bgpage/product.png';
     }
+    // Защита от двойного протокола: изображения/канонические URL могут быть уже абсолютными
+    $canonicalPath = (string) ($product['seo']['canonicalUrl'] ?? '/');
+    $canonicalAbs = preg_match('#^https?://#i', $canonicalPath) ? $canonicalPath : $site['baseUrl'] . $canonicalPath;
+    $ogImgSrc = (string) ($product['images'][0] ?? $ogImage);
+    $ogImgAbs = preg_match('#^https?://#i', $ogImgSrc) ? $ogImgSrc : $site['baseUrl'] . $ogImgSrc;
+    $org = \Setting\route\function\Functions::orgProfile();
     ?>
     <title><?= htmlspecialchars($product['seo']['metaTitle'] ?? $defaultTitle) ?></title>
     <meta name="description" content="<?= htmlspecialchars($product['seo']['metaDescription'] ?? $defaultDescription) ?>">
     <meta name="keywords" content="<?= htmlspecialchars(isset($product['seo']['keywords']) ? (is_array($product['seo']['keywords']) ? implode(', ', $product['seo']['keywords']) : (string)$product['seo']['keywords']) : $defaultKeywords) ?>">
-    <link rel="canonical" href="<?php echo $site['baseUrl']; ?><?= htmlspecialchars($product['seo']['canonicalUrl'] ?? '/') ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($canonicalAbs) ?>">
 
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="<?= htmlspecialchars($product['seo']['metaTitle'] ?? $defaultTitle) ?>">
     <meta property="og:description" content="<?= htmlspecialchars($product['seo']['metaDescription'] ?? $defaultDescription) ?>">
     <meta property="og:type" content="<?= $ogType ?>">
-    <meta property="og:url" content="<?php echo $site['baseUrl']; ?><?= htmlspecialchars($product['seo']['canonicalUrl'] ?? '/') ?>">
-    <meta property="og:image" content="<?php echo $site['baseUrl']; ?><?= htmlspecialchars($product['images'][0] ?? $ogImage) ?>">
+    <meta property="og:url" content="<?= htmlspecialchars($canonicalAbs) ?>">
+    <meta property="og:image" content="<?= htmlspecialchars($ogImgAbs) ?>">
     <meta property="og:image:width" content="800">
     <meta property="og:image:height" content="600">
     <meta property="og:site_name" content="<?= htmlspecialchars($site['company'] ?? 'КАВ СТАЛЬ') ?>">
@@ -73,7 +79,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<?= htmlspecialchars($product['seo']['metaTitle'] ?? $defaultTitle) ?>">
     <meta name="twitter:description" content="<?= htmlspecialchars($product['seo']['metaDescription'] ?? $defaultDescription) ?>">
-    <meta name="twitter:image" content="<?php echo $site['baseUrl']; ?><?= htmlspecialchars($product['images'][0] ?? $ogImage) ?>">
+    <meta name="twitter:image" content="<?= htmlspecialchars($ogImgAbs) ?>">
 
     <!-- Additional SEO Meta Tags -->
     <meta name="robots" content="index, follow">
@@ -230,11 +236,11 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
             $schema = [
                 '@context' => 'https://schema.org',
                 '@type' => 'Product',
-                '@id' => $site['baseUrl'] . ($product['seo']['canonicalUrl'] ?? '/') . '#product',
+                '@id' => $canonicalAbs . '#product',
                 'name' => $product['name'] ?? $product['title'],
                 'description' => $product['description'] ?? '',
-                'image' => $product['images'][0] ?? $site['baseUrl'] . '/public/assets/images/bgpage/product.png',
-                'url' => $site['baseUrl'] . ($product['seo']['canonicalUrl'] ?? '/'),
+                'image' => $ogImgAbs,
+                'url' => $canonicalAbs,
                 'sku' => mb_strlen($product['id'] ?? $productID) > 50 ? md5($product['id'] ?? $productID) : ($product['id'] ?? $productID),
                 'mpn' => $product['id'] ?? $productID,
                 'brand' => [
@@ -243,24 +249,17 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                 ],
                 'offers' => [
                     '@type' => 'Offer',
-                    'url' => $site['baseUrl'] . ($product['seo']['canonicalUrl'] ?? '/'),
+                    'url' => $canonicalAbs,
                     'price' => number_format($product['units'][array_key_first($product['units'])], 0, '', ''),
                     'priceCurrency' => 'RUB',
-                    'availability' => $product['in_stock'] ? 'https://schema.org/PreOrder' : 'https://schema.org/OutOfStock',
+                    'availability' => $product['in_stock'] ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
                     'seller' => [
                         '@type' => 'Organization',
                         'name' => $site['company'],
-                        'telephone' => $site['phone'],
+                        'telephone' => $org['telephone'],
                         'email' => $site['email'],
                         'image' => $site['baseUrl'] . '/public/assets/images/icons/favicon/favicon.svg',
-                        'address' => [
-                            '@type' => 'PostalAddress',
-                            'streetAddress' => 'Семёновская площадь, 7',
-                            'addressLocality' => 'Москва',
-                            'addressRegion' => 'Московская область',
-                            'postalCode' => '115035',
-                            'addressCountry' => 'RU'
-                        ]
+                        'address' => $org['address']
                     ],
                     'shippingDetails' => [
                         '@type' => 'OfferShippingDetails',
@@ -1147,7 +1146,24 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
             <h2 id="faq-title" class="section-title mb-6">Частые вопросы</h2>
             <div class="space-y-4" itemscope itemtype="https://schema.org/FAQPage">
                 <?php
+                $faqPrice = null;
+                $faqUnit = '';
+                foreach (($product['units'] ?? []) as $u => $p) {
+                    if (is_numeric($p) && (float) $p > 0 && ($faqPrice === null || (float) $p < $faqPrice)) {
+                        $faqPrice = (float) $p;
+                        $faqUnit = (string) $u;
+                    }
+                }
+                $faqPriceText = $faqPrice !== null
+                    ? 'от ' . number_format($faqPrice, 0, '', ' ') . ' ₽' . ($faqUnit !== '' ? ' за ' . $faqUnit : '')
+                    : 'по запросу';
                 $faqItems = [
+                    'Сколько стоит ' . ($product['name'] ?? 'данная продукция') . '?' =>
+                        'Цена — ' . $faqPriceText . '. Итоговая стоимость зависит от объёма, марки и резки в размер — менеджер рассчитает её по вашему списку.',
+                    'Есть ли ' . ($product['name'] ?? 'товар') . ' в наличии?' =>
+                        ($product['in_stock'] ?? false)
+                        ? 'Позиция есть на складе в Москве. Отгрузка возможна в день заказа или на следующий рабочий день, самовывоз — со склада.'
+                        : 'Позиция поставляется под заказ. Срок отгрузки уточняйте у менеджера — в среднем от 1 до 3 рабочих дней.',
                     'Какой ГОСТ распространяется на ' . ($product['name'] ?? 'данную продукцию') . '?' =>
                         'Продукция реализуется в соответствии с действующими ГОСТ и ТУ. Конкретный стандарт указан в карточке товара (характеристика «ГОСТ») или уточняется у менеджера при заказе.',
                     'Осуществляете ли вы резку металлопроката в размер?' =>

@@ -1,5 +1,6 @@
 <?php
 $site = Setting\route\function\Functions::site();
+$orgProfile = Setting\route\function\Functions::orgProfile();
 $products = Setting\route\function\Functions::getMarketProducts();
 $hasFilters = !empty($_GET['search']) || !empty($_GET['marka']) || !empty($_GET['gost']) || !empty($_GET['size']) || !empty($_GET['price_from']) || !empty($_GET['price_to']) || (isset($_GET['stock']) && (string) $_GET['stock'] === '1');
 $marketPage = isset($_GET['page']) && is_numeric($_GET['page']) ? (int) $_GET['page'] : 1;
@@ -11,7 +12,7 @@ $noindexMarket = $hasFilters || $marketPage > 1;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>КАВ СТАЛЬ | Поставки металлопроката по Москве и МО</title>
-    <meta name="description" content="КАВ СТАЛЬ — поставки металлопроката по Москве и МО. Арматура, балка, круг, лист, полоса, проволока, профнастил, сваи, рельс, сетка, труба, уголок, швеллер и другая продукция.">
+    <meta name="description" content="КАВ СТАЛЬ — поставки металлопроката по Москве и МО. Арматура, балка, круг, лист, полоса, проволока, профнастил, сваи, рельс, сетка, труба, уголок, швеллер.">
     <meta property="og:title" content="КАВ СТАЛЬ | Поставки металлопроката по Москве и МО">
     <meta property="og:description" content="КАВ СТАЛЬ — поставки металлопроката по Москве и МО. Арматура, балка, круг, лист, полоса, проволока, профнастил, сваи, рельс, сетка, труба, уголок, швеллер.">
     <meta property="og:type" content="website">
@@ -53,15 +54,15 @@ $noindexMarket = $hasFilters || $marketPage > 1;
             {
                 "@type": "LocalBusiness", "@id": <?= json_encode($site['baseUrl'] . '#business', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
                 "name": "КАВ СТАЛЬ", "url": <?= json_encode($site['baseUrl'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
-                "telephone": "+7-495-989-24-20", "email": "<?= $site['email'] ?>",
-                "address": { "@type": "PostalAddress", "streetAddress": "Семёновская площадь, 7", "addressLocality": "Москва", "addressRegion": "Московская область", "postalCode": "107023", "addressCountry": "RU" },
-                "openingHours": "Mo-Su 09:00-18:00", "priceRange": "$$"
+                "telephone": <?= json_encode($orgProfile['telephone'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>, "email": "<?= $site['email'] ?>",
+                "address": <?= json_encode($orgProfile['address'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
+                "openingHours": <?= json_encode($orgProfile['openingHours'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>, "priceRange": "$$", "sameAs": <?= json_encode($orgProfile['sameAs'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>
             },
             {
                 "@type": "CollectionPage", "@id": <?= json_encode($site['baseUrl'] . '/market', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
                 "name": "Каталог металлопроката КАВ СТАЛЬ", "description": "Поставки металлопроката по Москве и МО",
-                "url": <?= json_encode($site['baseUrl'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
-                "telephone": "+7-495-989-24-20", "email": "<?= $site['email'] ?>",
+                "url": <?= json_encode($site['baseUrl'] . '/market', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
+                "telephone": <?= json_encode($orgProfile['telephone'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>, "email": "<?= $site['email'] ?>",
                 "currenciesAccepted": "RUB", "priceRange": "₽₽"
             },
             {

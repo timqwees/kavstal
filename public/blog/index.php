@@ -24,7 +24,7 @@ foreach ($articles as $a) {
 arsort($tagCounts);
 $popularTags = array_slice(array_keys($tagCounts), 0, 10);
 
-$pageTitle = 'Блог КАВ СТАЛЬ — экспертные статьи о металлопрокате, ГОСТ, расчетах и закупках';
+$pageTitle = 'Блог КАВ СТАЛЬ — статьи о металлопрокате и ГОСТ';
 $pageDescription = 'Полезные статьи для закупщиков и инженеров: виды арматуры, балки, трубы, листовой прокат, таблицы веса, ГОСТ, резка и доставка металла. Советы профи от компании КАВ СТАЛЬ.';
 $pageUrl = $site['baseUrl'] . '/blog';
 $ogImage = $site['baseUrl'] . '/public/assets/images/bgpage/market.png';
@@ -71,7 +71,37 @@ function estimateReadTime(string $content): int {
     <link rel="alternate" type="application/rss+xml" title="Блог КАВ СТАЛЬ — RSS" href="<?= htmlspecialchars($site['baseUrl'] . '/rss.xml') ?>">
 
     <!-- Structured Data -->
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"<?= $site['baseUrl'] ?>#contact","name":"КАВ СТАЛЬ","url":"<?= $site['baseUrl'] ?>","telephone":"+7-495-989-24-20","email":"<?= $site['email'] ?>","address":{"@type":"PostalAddress","streetAddress":"Семёновская площадь, 7","addressLocality":"Москва","addressRegion":"Московская область","postalCode":"115035","addressCountry":"RU"},"openingHours":"Mo-Su 09:00-18:00"},{"@type":"Store","@id":"<?= $site['baseUrl'] ?>/market","name":"КАВ СТАЛЬ","url":"<?= $site['baseUrl'] ?>","telephone":"+7-495-989-24-20","email":"<?= $site['email'] ?>","address":{"@type":"PostalAddress","streetAddress":"Семёновская площадь, 7","addressLocality":"Москва","postalCode":"107023","addressCountry":"RU"}},{"@type":"WebSite","@id":"<?= $site['baseUrl'] ?>#website","url":"<?= $site['baseUrl'] ?>","name":"КАВ СТАЛЬ","potentialAction":{"@type":"SearchAction","target":"<?= $site['baseUrl'] ?>/search?q={search_term_string}","query":"required name=search_term_string"}}]}</script>
+    <?php
+    $org = \Setting\route\function\Functions::orgProfile();
+    $blogLd = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'LocalBusiness',
+                '@id' => $site['baseUrl'] . '#contact',
+                'name' => $org['name'],
+                'url' => $site['baseUrl'],
+                'telephone' => $org['telephone'],
+                'email' => $org['email'],
+                'address' => $org['address'],
+                'openingHours' => $org['openingHours'],
+                'sameAs' => $org['sameAs'],
+            ],
+            [
+                '@type' => 'WebSite',
+                '@id' => $site['baseUrl'] . '#website',
+                'url' => $site['baseUrl'],
+                'name' => $org['name'],
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => $site['baseUrl'] . '/search?q={search_term_string}',
+                    'query' => 'required name=search_term_string',
+                ],
+            ],
+        ],
+    ];
+    ?>
+    <script type="application/ld+json"><?= json_encode($blogLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/catalog.css') ?>">
@@ -444,6 +474,25 @@ function estimateReadTime(string $content): int {
             <div class="blog-page-header">
                 <h1 class="blog-page-title">Блог КАВ СТАЛЬ</h1>
                 <p class="blog-page-desc">Экспертные статьи о металлопрокате: ГОСТ, размеры, вес, расчёты, резка и доставка металла.</p>
+            </div>
+
+            <!-- Перелинковка с каталогом -->
+            <div class="blog-toolbar__clusters" style="margin-bottom:18px">
+                <span class="blog-toolbar__clusters-label">Разделы каталога:</span>
+                <?php
+                $blogCatalogLinks = [
+                    'Арматура' => '/market/katalog/armatura',
+                    'Трубы' => '/market/katalog/truby',
+                    'Листовой прокат' => '/market/katalog/listovoy-prokat',
+                    'Балки' => '/market/katalog/balki',
+                    'Швеллер' => '/market/katalog/shveller',
+                    'Уголок' => '/market/katalog/ugolok',
+                    'Профнастил' => '/market/katalog/profnastil',
+                    'Сетка' => '/market/katalog/setka',
+                ];
+                foreach ($blogCatalogLinks as $blTitle => $blUrl): ?>
+                    <a class="cluster-chip" href="<?= htmlspecialchars($blUrl) ?>"><?= htmlspecialchars($blTitle) ?></a>
+                <?php endforeach; ?>
             </div>
 
             <!-- Toolbar -->

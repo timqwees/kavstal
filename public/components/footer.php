@@ -56,7 +56,7 @@ $phone_clean = '+' . ltrim(preg_replace('/[^0-9]/', '', $siteInfo['phone_clean']
             alt="<?= htmlspecialchars($siteInfo['company'] ?? 'КАВ СТАЛЬ') ?>" width="160" height="36">
         </a>
         <p class="text-sm text-gray-500 leading-relaxed mb-4 max-w-[260px]">
-          Поставка металлопроката по Москве и МО. Собственный склад, сертификаты ГОСТ.
+          Комплексное снабжение металлопрокатом. Работаем с заводами и отгружаем по всей России.
         </p>
         <div class="flex gap-2">
           <a href="https://t.me/kavstal_bot" target="_blank" rel="noopener noreferrer"
@@ -69,6 +69,15 @@ $phone_clean = '+' . ltrim(preg_replace('/[^0-9]/', '', $siteInfo['phone_clean']
             aria-label="WhatsApp">
             <i class="fab fa-whatsapp text-xl"></i>
           </a>
+          <?php $vkUrl = trim((string) ($siteInfo['vk'] ?? '')); ?>
+          <?php if ($vkUrl !== ''): ?>
+            <a href="<?= htmlspecialchars(preg_match('#^https?://#i', $vkUrl) ? $vkUrl : 'https://vk.com/' . ltrim($vkUrl, '@')) ?>"
+              target="_blank" rel="noopener noreferrer"
+              class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 text-gray-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+              aria-label="ВКонтакте">
+              <i class="fab fa-vk text-xl"></i>
+            </a>
+          <?php endif; ?>
         </div>
       </div>
 
@@ -164,6 +173,7 @@ $phone_clean = '+' . ltrim(preg_replace('/[^0-9]/', '', $siteInfo['phone_clean']
                 <polyline points="12 6 12 12 16 14" />
               </svg>
               09:00 - 18:00
+              <span class="text-xs text-gray-400 ml-1">(Сб до 15:00)</span>
             </span>
           </li>
         </ul>

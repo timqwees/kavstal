@@ -146,6 +146,11 @@ class Sitemap
             // Очищаем URL
             $canonicalUrl = str_replace(\Setting\route\function\Functions::site()['baseUrl'], '', $canonicalUrl);
 
+            // Не пускаем в sitemap мусорные/неканонические URL
+            if ($canonicalUrl === '' || $canonicalUrl[0] !== '/' || str_contains($canonicalUrl, '?') || str_contains($canonicalUrl, '#')) {
+                continue;
+            }
+
             // Категории (priority 0.8)
             if ($badge === 'Категория') {
                 $categories[$canonicalUrl] = [
@@ -175,6 +180,11 @@ class Sitemap
         // Добавляем в порядке важности
         $urls = array_merge($urls, $categories, $subcategories, $productUrls);
 
+        // Лимит протокола Sitemap — 50 000 URL на один файл
+        if (count($urls) > 50000) {
+            $urls = array_slice($urls, 0, 50000);
+        }
+
         return $urls;
     }
 
@@ -185,11 +195,18 @@ class Sitemap
     private function buildUrlEntry(array $url, string $format = 'yandex'): string
     {
         $fullUrl = \Setting\route\function\Functions::site()['baseUrl'] . $url['loc'];
-        $lastmod = !empty($url['lastmod']) ? date('Y-m-d', strtotime($url['lastmod'])) : date('Y-m-d');
 
         $xml = "  <url>\n";
         $xml .= "    <loc>" . htmlspecialchars($fullUrl, ENT_XML1, 'UTF-8') . "</loc>\n";
-        $xml .= "    <lastmod>" . $lastmod . "</lastmod>\n";
+
+        // lastmod пишем только если дата реально известна.
+        // Нельзя подставлять сегодняшнюю дату всем URL — поисковики перестают доверять lastmod.
+        if (!empty($url['lastmod'])) {
+            $ts = strtotime((string) $url['lastmod']);
+            if ($ts !== false) {
+                $xml .= "    <lastmod>" . date('Y-m-d', $ts) . "</lastmod>\n";
+            }
+        }
 
         // Для Яндекса добавляем changefreq и priority
         if ($format === 'yandex') {

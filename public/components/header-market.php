@@ -273,7 +273,7 @@ $catalogSubcategories = $tree['subcategories'];
 </style>
 <div class="market-alert" role="status">
     <div class="market-alert-track">
-        <?php for ($i = 0; $i < 4; $i++): ?><span>⚠ ВНИМАНИЕ!!! Цены и сроки поставки металлопроката могут меняться. Актуальную информацию уточняйте у менеджера &nbsp;&nbsp;•&nbsp;&nbsp;</span><?php endfor; ?>
+        <?php for ($i = 0; $i < 4; $i++): ?><span>Цены и сроки поставки металлопроката могут меняться — актуальную информацию уточняйте у менеджера &nbsp;&nbsp;•&nbsp;&nbsp;</span><?php endfor; ?>
     </div>
 </div>
 

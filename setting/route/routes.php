@@ -662,8 +662,6 @@ Routes::get('/sitemap-index.xml', function () {
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     echo '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     echo '  <sitemap><loc>' . $baseUrl . '/sitemap.xml</loc><lastmod>' . date('Y-m-d') . '</lastmod></sitemap>' . "\n";
-    echo '  <sitemap><loc>' . $baseUrl . '/rss.xml</loc><lastmod>' . date('Y-m-d') . '</lastmod></sitemap>' . "\n";
-    echo '  <sitemap><loc>' . $baseUrl . '/feed.yml</loc><lastmod>' . date('Y-m-d') . '</lastmod></sitemap>' . "\n";
     echo '</sitemapindex>' . "\n";
 });
 //==================================================================================================//OPENSEARCH XML

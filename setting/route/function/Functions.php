@@ -310,6 +310,54 @@ class Functions
     }
 
     /**
+     * Единый источник NAP и данных организации для JSON-LD / микроразметки.
+     * Все страницы должны брать адрес, телефон, часы и sameAs отсюда,
+     * чтобы не расходились индекс, улица и график работы.
+     *
+     * @return array
+     */
+    public static function orgProfile(): array
+    {
+        $site = self::site();
+
+        $sameAs = [];
+        $tg = trim((string) ($site['telegram'] ?? ''));
+        if ($tg !== '') {
+            $sameAs[] = preg_match('#^https?://#i', $tg) ? $tg : 'https://t.me/' . ltrim($tg, '@');
+        }
+        $vk = trim((string) ($site['vk'] ?? ''));
+        if ($vk !== '') {
+            $sameAs[] = preg_match('#^https?://#i', $vk) ? $vk : 'https://vk.com/' . ltrim($vk, '@');
+        }
+        $wa = preg_replace('/[^0-9]/', '', (string) ($site['whatsapp'] ?? ''));
+        if ($wa !== '') {
+            $sameAs[] = 'https://wa.me/' . $wa;
+        }
+        $inst = trim((string) ($site['instagram'] ?? ''));
+        if ($inst !== '') {
+            $sameAs[] = preg_match('#^https?://#i', $inst) ? $inst : 'https://instagram.com/' . ltrim($inst, '@');
+        }
+
+        return [
+            'name' => 'КАВ СТАЛЬ',
+            'legalName' => 'ООО «КАВ Сталь»',
+            'url' => $site['baseUrl'],
+            'logo' => $site['baseUrl'] . '/public/assets/images/icons/logo/logo.webp',
+            'telephone' => $site['phone_clean'],
+            'email' => $site['email'],
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => 'пл. Семёновская, д. 7, к. 17, пом. 2/2',
+                'addressLocality' => 'Москва',
+                'postalCode' => '105318',
+                'addressCountry' => 'RU',
+            ],
+            'openingHours' => ['Mo-Fr 09:00-18:00', 'Sa 09:00-15:00'],
+            'sameAs' => $sameAs,
+        ];
+    }
+
+    /**
      * Полная версия всех товаров с файловым кэшем (JSON ~43MB).
      * Используется для страницы товара (showProduct) и других мест,
      * где нужно полное описание товара. Декод ~0.14с вместо парсинга CSV 0.68с.
@@ -489,7 +537,7 @@ class Functions
      */
     public static function getCatalogCards(): array
     {
-        $cached = self::cacheGet('catalog_cards', self::$_cacheTtl);
+        $cached = self::cacheGet('catalog_cards_v3', self::$_cacheTtl);
         if ($cached !== null) {
             return $cached;
         }
@@ -574,7 +622,7 @@ class Functions
         }
 
         $result = ['list' => $cats, 'all' => $all];
-        self::cacheSet('catalog_cards', $result);
+        self::cacheSet('catalog_cards_v3', $result);
         return $result;
     }
 
@@ -588,7 +636,7 @@ class Functions
      */
     public static function getCatalogTree(): array
     {
-        $cached = self::cacheGet('catalog_tree', self::$_cacheTtl);
+        $cached = self::cacheGet('catalog_tree_v3', self::$_cacheTtl);
         if ($cached !== null) {
             return $cached;
         }
@@ -667,7 +715,7 @@ class Functions
         unset($subs);
 
         $result = ['categories' => $categories, 'subcategories' => $subFlat];
-        self::cacheSet('catalog_tree', $result);
+        self::cacheSet('catalog_tree_v3', $result);
         return $result;
     }
 
@@ -685,7 +733,7 @@ class Functions
             return self::$_marketProductsCache;
         }
 
-        $cached = self::cacheGet('market_products', self::$_cacheTtl);
+        $cached = self::cacheGet('market_products_v3', self::$_cacheTtl);
         if ($cached !== null) {
             self::$_marketProductsCache = $cached;
             return $cached;
@@ -721,7 +769,7 @@ class Functions
             ];
         }
 
-        self::cacheSet('market_products', $light);
+        self::cacheSet('market_products_v3', $light);
         self::$_marketProductsCache = $light;
         return $light;
     }
@@ -1076,12 +1124,50 @@ class Functions
                 $specsPart = ' (' . implode(', ', $parts) . ')';
             }
         }
-        $metaDesc = $описание;
-        if (empty($metaDesc)) {
-            $metaDesc = $название . $specsPart . ' – цена, характеристики, условия поставки уточняйте у менеджера.';
+        // Минимальная цена за единицу — для title/description и сниппета
+        $minPrice = null;
+        $minUnit = '';
+        foreach ($units as $u => $p) {
+            if (is_numeric($p) && (float) $p > 0 && ($minPrice === null || (float) $p < $minPrice)) {
+                $minPrice = (float) $p;
+                $minUnit = (string) $u;
+            }
+        }
+        $priceLabel = $minPrice !== null
+            ? 'от ' . number_format($minPrice, 0, '', ' ') . ' ₽' . ($minUnit !== '' ? '/' . $minUnit : '')
+            : '';
+
+        $metaDesc = trim((string) $описание);
+        if ($metaDesc === '') {
+            $metaDesc = $название . $specsPart
+                . ($priceLabel !== '' ? ' — цена ' . $priceLabel . ',' : '')
+                . ' характеристики, наличие на складе в Москве и доставка по России.';
+        } elseif (mb_strlen($metaDesc) < 90) {
+            $metaDesc .= ' Характеристики, наличие на складе в Москве, резка в размер и доставка по России.';
+        }
+        $metaDesc = mb_strimwidth($metaDesc, 0, 170, '');
+
+        $priceSuffix = ' — цена ' . ($priceLabel !== '' ? $priceLabel : 'по запросу');
+        $titleSuffix = $priceSuffix . ' | КАВ СТАЛЬ';
+        $baseName = $название ?: $id;
+        $titleCore = $baseName . $specsPart;
+        if (mb_strlen($titleCore . $titleSuffix) > 65) {
+            // Сначала пробуем убрать бренд, сохранив полное название и цену
+            if (mb_strlen($titleCore . $priceSuffix) <= 65) {
+                $titleSuffix = $priceSuffix;
+            } else {
+                // Затем убираем характеристики
+                $titleCore = $baseName;
+                if (mb_strlen($titleCore . $priceSuffix) <= 65) {
+                    $titleSuffix = $priceSuffix;
+                } elseif (mb_strlen($titleCore . $titleSuffix) > 65) {
+                    $maxCore = max(20, 65 - mb_strlen($titleSuffix));
+                    $titleCore = mb_strimwidth($baseName, 0, $maxCore, '…');
+                }
+            }
         }
         $seo = [
-            'metaTitle' => ($название ?: $id) . $specsPart . ' – цена, характеристики, купить в Москве | КАВ СТАЛЬ',
+            'metaTitle' => $titleCore . $titleSuffix,
             'metaDescription' => $metaDesc,
             'keywords' => $keywords,
             'canonicalUrl' => '',
@@ -1369,8 +1455,8 @@ class Functions
                     'price' => $price,
                     'priceDisplay' => $price > 0 ? 'от ' . number_format($price, 0, '', ' ') . ' ₽/т' : 'Цена по запросу',
                     'inStock' => $product['in_stock'] ?? false,
-                    'stockText' => ($product['in_stock'] ?? false) ? 'Уточняйте наличие' : 'Под заказ',
-                    'availability' => 'https://schema.org/PreOrder',
+                    'stockText' => ($product['in_stock'] ?? false) ? 'В наличии' : 'Под заказ',
+                    'availability' => ($product['in_stock'] ?? false) ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
                     'url' => $product['seo']['canonicalUrl'] ?? '/market',
                     'icon' => $icon,
                 ];
@@ -1451,8 +1537,8 @@ class Functions
                     'price' => $price,
                     'priceDisplay' => $price > 0 ? 'от ' . number_format($price, 0, '', ' ') . ' ₽/т' : 'Цена по запросу',
                     'inStock' => $product['in_stock'] ?? false,
-                    'stockText' => ($product['in_stock'] ?? false) ? 'Уточняйте наличие' : 'Под заказ',
-                    'availability' => 'https://schema.org/PreOrder',
+                    'stockText' => ($product['in_stock'] ?? false) ? 'В наличии' : 'Под заказ',
+                    'availability' => ($product['in_stock'] ?? false) ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
                     'url' => $product['seo']['canonicalUrl'] ?? '/market',
                     'icon' => $icon,
                 ];

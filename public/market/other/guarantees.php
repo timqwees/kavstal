@@ -50,41 +50,45 @@
     </noscript>
 
     <!-- Schema.org Organization with Warranty -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "КАВ СТАЛЬ",
-        "legalName": "ООО «КАВ Сталь»",
-        "url": "<?php echo $site['baseUrl']; ?>/guarantees",
-        "logo": "<?php echo $site['baseUrl']; ?>/public/assets/images/icons/logo/logo.webp",
-        "description": "Гарантии качества металлопроката от КАВ СТАЛЬ. Сертификаты ГОСТ, соответствие заявленным характеристикам.",
-        "hasOfferCatalog": {
-            "@type": "OfferCatalog",
-            "name": "Гарантии и условия",
-            "itemListElement": [
-                {
-                    "@type": "Offer",
-                    "itemOffered": {
-                        "@type": "Service",
-                        "name": "Сертификаты ГОСТ",
-                        "description": "На всю продукцию предоставляем сертификаты качества и паспорта"
-                    }
-                },
-                {
-                    "@type": "Offer",
-                    "itemOffered": {
-                        "@type": "Service",
-                        "name": "Фиксация цен",
-                        "description": "Цены фиксируются на момент заказа, не меняем после отгрузки"
-                    }
-                }
-            ]
-        },
-        "telephone": "+7 (495) 989-24-20",
-        "email": "<?= $site['email'] ?>"
-    }
-    </script>
+    <?php
+    $org = \Setting\route\function\Functions::orgProfile();
+    $guaranteeLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => $org['name'],
+        'legalName' => $org['legalName'],
+        'url' => $site['baseUrl'] . '/guarantees',
+        'logo' => $org['logo'],
+        'description' => 'Гарантии качества металлопроката от КАВ СТАЛЬ. Сертификаты ГОСТ, соответствие заявленным характеристикам.',
+        'hasOfferCatalog' => [
+            '@type' => 'OfferCatalog',
+            'name' => 'Гарантии и условия',
+            'itemListElement' => [
+                [
+                    '@type' => 'Offer',
+                    'itemOffered' => [
+                        '@type' => 'Service',
+                        'name' => 'Сертификаты ГОСТ',
+                        'description' => 'На всю продукцию предоставляем сертификаты качества и паспорта',
+                    ],
+                ],
+                [
+                    '@type' => 'Offer',
+                    'itemOffered' => [
+                        '@type' => 'Service',
+                        'name' => 'Фиксация цен',
+                        'description' => 'Цены фиксируются на момент заказа, не меняем после отгрузки',
+                    ],
+                ],
+            ],
+        ],
+        'telephone' => $org['telephone'],
+        'email' => $org['email'],
+        'address' => $org['address'],
+        'sameAs' => $org['sameAs'],
+    ];
+    ?>
+    <script type="application/ld+json"><?= json_encode($guaranteeLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
     <?php include_once __DIR__ . "/../../components/seo-head.php"; ?>
 </head>
 

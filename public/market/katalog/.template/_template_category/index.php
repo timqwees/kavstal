@@ -254,6 +254,37 @@ $page = min($page, $totalPages);
 $offset = ($page - 1) * $itemsPerPage;
 $pageProducts = array_slice($allCategoryProducts, $offset, $itemsPerPage);
 
+// Минимальная цена по разделу — для title/description и блока «от … ₽»
+$minPrice = null;
+$minPriceUnit = '';
+foreach ($allCategoryProducts as $cp) {
+    foreach (($cp['units'] ?? []) as $u => $pr) {
+        if (is_numeric($pr) && (float) $pr > 0 && ($minPrice === null || (float) $pr < $minPrice)) {
+            $minPrice = (float) $pr;
+            $minPriceUnit = (string) $u;
+        }
+    }
+}
+$minPriceLabel = $minPrice !== null
+    ? 'от ' . number_format($minPrice, 0, '', ' ') . ' ₽' . ($minPriceUnit !== '' ? '/' . $minPriceUnit : '')
+    : '';
+
+$catDisplayName = trim((string) ($subAliases[$subcategoryID]['display'] ?? ($subcategoryInfo['name'] ?? ($categoryInfo['title'] ?? 'Металлопрокат'))));
+$metaTitle = $catDisplayName . ' купить в Москве — ' . ($minPriceLabel !== '' ? 'цена ' . $minPriceLabel : 'цена, сортамент') . ' | КАВ СТАЛЬ';
+if (mb_strlen($metaTitle) > 65) {
+    $metaTitle = $catDisplayName . ' — ' . ($minPriceLabel !== '' ? 'цена ' . $minPriceLabel : 'цена, сортамент') . ' | КАВ СТАЛЬ';
+}
+if (mb_strlen($metaTitle) > 65) {
+    $metaTitle = mb_strimwidth($metaTitle, 0, 65, '');
+}
+$metaDescription = $catDisplayName . ' — '
+    . ($minPriceLabel !== '' ? 'цена ' . $minPriceLabel . ', ' : '')
+    . 'сортамент по ГОСТ, наличие на складе в Москве, резка в размер и доставка по России.';
+$metaDescription = mb_strimwidth($metaDescription, 0, 170, '');
+
+$canonicalPath = (string) ($subcategoryInfo['seo']['canonicalUrl'] ?? $categoryInfo['seo']['canonicalUrl'] ?? parse_url($_SERVER['REQUEST_URI'] ?? '/market', PHP_URL_PATH));
+$canonicalAbs = preg_match('#^https?://#i', $canonicalPath) ? $canonicalPath : $site['baseUrl'] . $canonicalPath;
+
 // URL-хелперы: базовый путь и сохранение активных параметров
 $basePageUrl = explode('?', $_SERVER['REQUEST_URI'] ?? '')[0];
 $activeFilterParams = [];
@@ -309,30 +340,29 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($subcategoryInfo['name'] ?? $categoryInfo['title'] ?? 'Категория') ?> купить в Москве —
-        сортамент, ГОСТ | КАВ СТАЛЬ</title>
+    <title><?= htmlspecialchars($metaTitle) ?></title>
     <meta name="description"
-        content="<?= htmlspecialchars(($subcategoryInfo['name'] ?? $categoryInfo['title'] ?? 'Категория') . ' — цена, характеристики, сортамент по ГОСТ. ' . ($descSafe ?: 'Уточняйте наличие и условия поставки у менеджера.')) ?>">
+        content="<?= htmlspecialchars($metaDescription) ?>">
     <meta name="keywords"
         content="<?= htmlspecialchars($subcategoryInfo['name'] ?? $categoryInfo['title'] ?? 'Категория') ?>, купить <?= htmlspecialchars(mb_strtolower($subcategoryInfo['name'] ?? $categoryInfo['title'] ?? 'Категория')) ?> в Москве, металлопрокат, сортамент, ГОСТ, доставка">
     <link rel="canonical"
-        href="<?= $site['baseUrl'] ?><?= htmlspecialchars(($subcategoryInfo['seo']['canonicalUrl'] ?? $categoryInfo['seo']['canonicalUrl'] ?? parse_url($_SERVER['REQUEST_URI'] ?? '/market', PHP_URL_PATH))) ?>">
+        href="<?= htmlspecialchars($canonicalAbs) ?>">
 
-    <meta property="og:title" content="<?= htmlspecialchars($categoryInfo['title'] ?? 'Категория') ?> | КАВ СТАЛЬ">
+    <meta property="og:title" content="<?= htmlspecialchars($metaTitle) ?>">
     <meta property="og:description"
-        content="<?= htmlspecialchars($descSafe ?: ($categoryInfo['title'] ?? 'Категория')) ?>">
+        content="<?= htmlspecialchars($metaDescription) ?>">
     <meta property="og:type" content="website">
     <meta property="og:url"
-        content="<?= $site['baseUrl'] ?><?= htmlspecialchars(($subcategoryInfo['seo']['canonicalUrl'] ?? $categoryInfo['seo']['canonicalUrl'] ?? '/market')) ?>">
+        content="<?= htmlspecialchars($canonicalAbs) ?>">
     <meta property="og:site_name" content="<?= htmlspecialchars($site['company']) ?>">
     <meta property="og:locale" content="ru_RU">
     <meta property="og:image" content="<?= $site['baseUrl'] ?>/public/assets/images/bgpage/market.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<?= htmlspecialchars($categoryInfo['title'] ?? 'Категория') ?> – КАВ СТАЛЬ">
+    <meta name="twitter:title" content="<?= htmlspecialchars($metaTitle) ?>">
     <meta name="twitter:description"
-        content="<?= htmlspecialchars($descSafe ?: ($categoryInfo['title'] ?? 'Категория')) ?>">
+        content="<?= htmlspecialchars($metaDescription) ?>">
     <meta name="twitter:image" content="<?= $site['baseUrl'] ?>/public/assets/images/bgpage/market.png">
     <meta name="robots" content="<?= $noindexPage ? 'noindex, follow' : 'index, follow' ?>">
     <meta name="author" content="<?= htmlspecialchars($site['company']) ?>">
@@ -1343,6 +1373,65 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
 
     </main>
 
+    <!-- Сортаментная таблица (SEO + быстрый выбор по размеру/цене) -->
+    <?php if (!empty($pageProducts)): ?>
+    <section class="max-w-7xl mx-auto px-4 lg:px-8 py-8" aria-labelledby="sortament-title">
+        <h2 id="sortament-title" class="section-title mb-4">Сортамент и цены — <?= htmlspecialchars($catDisplayName) ?></h2>
+        <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+            <table class="w-full text-sm min-w-[720px]">
+                <thead class="bg-zinc-50 text-zinc-500">
+                    <tr>
+                        <th class="text-left font-medium px-4 py-3">Наименование</th>
+                        <th class="text-left font-medium px-4 py-3">Марка / ГОСТ</th>
+                        <th class="text-left font-medium px-4 py-3">Размер</th>
+                        <th class="text-right font-medium px-4 py-3">Цена</th>
+                        <th class="text-center font-medium px-4 py-3">Наличие</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-100">
+                    <?php foreach ($pageProducts as $tp):
+                        $tpUnits = $tp['units'] ?? [];
+                        $tpPrice = null; $tpUnit = '';
+                        foreach ($tpUnits as $tu => $tpr) {
+                            if (is_numeric($tpr) && (float) $tpr > 0 && ($tpPrice === null || (float) $tpr < $tpPrice)) {
+                                $tpPrice = (float) $tpr; $tpUnit = (string) $tu;
+                            }
+                        }
+                        $tpMark = $tp['specs']['Марка'] ?? ($tp['title'] ?? '');
+                        $tpGost = $tp['specs']['ГОСТ'] ?? '';
+                        $tpSize = $tp['specs']['Размер'] ?? ($tp['specs']['диаметр'] ?? '');
+                        if ($tpSize !== '' && !preg_match('/мм|×|х/i', (string) $tpSize)) $tpSize .= ' мм';
+                        $tpHref = $tp['seo']['canonicalUrl'] ?? '#';
+                    ?>
+                    <tr class="hover:bg-zinc-50/70">
+                        <td class="px-4 py-3">
+                            <a href="<?= htmlspecialchars($tpHref) ?>" class="font-medium text-zinc-800 hover:text-red-500">
+                                <?= htmlspecialchars($tp['name'] ?? $tp['title'] ?? 'Позиция') ?>
+                            </a>
+                        </td>
+                        <td class="px-4 py-3 text-zinc-500">
+                            <?= htmlspecialchars(trim($tpMark . ($tpGost !== '' ? ' · ' . $tpGost : ''))) ?>
+                        </td>
+                        <td class="px-4 py-3 text-zinc-500"><?= htmlspecialchars((string) $tpSize) ?></td>
+                        <td class="px-4 py-3 text-right font-medium text-zinc-900 whitespace-nowrap">
+                            <?= $tpPrice !== null ? number_format($tpPrice, 0, '', ' ') . ' ₽' . ($tpUnit !== '' ? '/' . htmlspecialchars($tpUnit) : '') : 'по запросу' ?>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <?php if (!empty($tp['in_stock'])): ?>
+                                <span class="inline-block text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">В наличии</span>
+                            <?php else: ?>
+                                <span class="inline-block text-xs font-medium text-amber-600 bg-amber-50 px-2 py-1 rounded-md">Под заказ</span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <p class="text-xs text-zinc-400 mt-3">Цены указаны за единицу и могут меняться — актуальную стоимость уточняйте у менеджера.</p>
+    </section>
+    <?php endif; ?>
+
     <!-- SEO-описание категории (для охвата поисковых запросов по металлопрокату) -->
     <section class="max-w-7xl mx-auto px-4 lg:px-8 py-10" aria-label="Описание раздела">
         <?php
@@ -1408,6 +1497,44 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
             </p>
         </div>
     </section>
+
+    <?php
+    $faqPrice = $minPriceLabel !== '' ? $minPriceLabel : 'по запросу';
+    $catFaq = [
+        'Сколько стоит ' . mb_strtolower($catDisplayName) . ' в Москве?' =>
+            'Цена ' . $catDisplayName . ' — ' . $faqPrice . '. Точная стоимость зависит от марки стали, размера и объёма заказа — менеджер рассчитает её по вашему списку.',
+        'Какой ГОСТ распространяется на ' . mb_strtolower($catDisplayName) . '?' =>
+            'Продукция поставляется по действующим ГОСТ и ТУ. Конкретный стандарт указан в карточке товара в характеристике «ГОСТ»; сертификаты качества предоставляем по запросу.',
+        'Есть ли ' . mb_strtolower($catDisplayName) . ' в наличии?' =>
+            'Основные позиции есть на складе в Москве. Позиции под заказ отгружаем в срок от 1 до 3 рабочих дней — уточняйте у менеджера.',
+        'Доставляете ли ' . mb_strtolower($catDisplayName) . ' по России?' =>
+            'Да, отгружаем по Москве, Московской области и регионам России. Возможен самовывоз со склада и доставка транспортом компании.',
+    ];
+    $faqLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => [],
+    ];
+    foreach ($catFaq as $q => $a) {
+        $faqLd['mainEntity'][] = [
+            '@type' => 'Question',
+            'name' => $q,
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $a],
+        ];
+    }
+    ?>
+    <section class="max-w-7xl mx-auto px-4 lg:px-8 pb-10" aria-labelledby="cat-faq-title">
+        <h2 id="cat-faq-title" class="section-title mb-5">Частые вопросы о <?= htmlspecialchars(mb_strtolower($catDisplayName)) ?></h2>
+        <div class="space-y-3">
+            <?php foreach ($catFaq as $q => $a): ?>
+                <details class="bg-white rounded-xl border border-zinc-200 px-5 py-4">
+                    <summary class="font-semibold text-zinc-900 cursor-pointer"><?= htmlspecialchars($q) ?></summary>
+                    <p class="mt-3 text-sm text-zinc-600 leading-relaxed"><?= htmlspecialchars($a) ?></p>
+                </details>
+            <?php endforeach; ?>
+        </div>
+    </section>
+    <script type="application/ld+json"><?= json_encode($faqLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 
     <?php include_once './public/components/footer.php'; ?>
 

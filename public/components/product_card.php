@@ -52,7 +52,7 @@ if (preg_match('/\bRAL\s*(\d{4})\b/i', (string) $cardBrand, $mRal1)) {
     <!-- Header: Badge + Fav -->
     <div class="flex items-start justify-between gap-2 mb-2">
         <span class="bg-red-500 text-white text-[11px] px-2 py-0.5 rounded-md font-semibold flex-shrink-0 leading-relaxed">
-            <?= !empty($product['badge']) ? htmlspecialchars($product['badge']) : ($cardInStock ? 'Уточняйте наличие' : 'Под заказ') ?>
+            <?= !empty($product['badge']) ? htmlspecialchars($product['badge']) : ($cardInStock ? 'В наличии' : 'Под заказ') ?>
         </span>
         <button type="button" class="add-to-fav-btn min-h-[44px] min-w-[44px] w-7 h-7 rounded-md border border-zinc-200 flex items-center justify-center shrink-0 hover:border-zinc-400 hover:bg-zinc-50 transition-colors" data-pid="<?= $cardPid ?>" title="В избранное">
             <svg width="13" height="11" viewBox="0 0 13 11" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -71,7 +71,7 @@ if (preg_match('/\bRAL\s*(\d{4})\b/i', (string) $cardBrand, $mRal1)) {
                         <div class="swiper-slide flex justify-center items-center">
                             <img <?= $idx === 0 && $imgIdx === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>
                                 src="<?= htmlspecialchars($imgUrl) ?>"
-                                alt="<?= $cardName ?> - фото <?= $imgIdx + 1 ?>" width="120" height="120"
+                                alt="<?= $cardName ?> - фото <?= $imgIdx + 1 ?>" width="120" height="120" decoding="async"
                                 class="max-h-full max-w-full object-contain p-2" style="width: 100%;">
                         </div>
                     <?php endforeach; ?>
@@ -79,7 +79,7 @@ if (preg_match('/\bRAL\s*(\d{4})\b/i', (string) $cardBrand, $mRal1)) {
             </div>
         <?php else: ?>
             <img <?= $idx === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>
-                src="<?= htmlspecialchars($cardImages[0]) ?>" alt="<?= $cardName ?>" width="120" height="120"
+                src="<?= htmlspecialchars($cardImages[0]) ?>" alt="<?= $cardName ?>" width="120" height="120" decoding="async"
                 class="max-h-full max-w-full object-contain p-2" style="width: 100%;">
         <?php endif; ?>
     </a>

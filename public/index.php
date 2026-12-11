@@ -5,13 +5,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>КАВ СТАЛЬ — комплексное снабжение металлопрокатом | Металлопрокат с доставкой по Москве</title>
+  <title>КАВ СТАЛЬ — металлопрокат с доставкой по Москве</title>
   <meta name="description"
-    content="КАВ СТАЛЬ — комплексное снабжение металлопрокатом. Работаем с поставщиками по всей России, подбираем оптимальные условия по цене и срокам. Оставьте заявку — подберём материал под вашу задачу.">
+    content="КАВ СТАЛЬ — снабжение металлопрокатом. Работаем с заводами и отгружаем по всей России, подбираем условия по цене и срокам. Оставьте заявку — подберём материал.">
 
-  <meta property="og:title" content="КАВ СТАЛЬ — комплексное снабжение металлопрокатом">
+  <meta property="og:title" content="КАВ СТАЛЬ — металлопрокат с доставкой по Москве">
   <meta property="og:description"
-    content="Работаем с поставщиками по всей России, подбираем оптимальные условия по цене и срокам. Оставьте заявку — подберём материал под вашу задачу.">
+    content="Работаем с заводами и отгружаем по всей России, подбираем условия по цене и срокам. Оставьте заявку — подберём материал.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="<?php echo $site['baseUrl']; ?>">
   <meta property="og:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/main.jpg">
@@ -50,8 +50,43 @@
   <?php include_once './public/components/seo-head.php'; ?>
 
   <!-- Structured Data -->
+  <?php
+  $org = \Setting\route\function\Functions::orgProfile();
+  $homeLd = [
+      '@context' => 'https://schema.org',
+      '@graph' => [
+          [
+              '@type' => 'Organization',
+              '@id' => $site['baseUrl'] . '#contact',
+              'name' => $org['name'],
+              'legalName' => $org['legalName'],
+              'url' => $site['baseUrl'],
+              'logo' => $org['logo'],
+              'telephone' => $org['telephone'],
+              'email' => $org['email'],
+              'address' => $org['address'],
+              'openingHours' => $org['openingHours'],
+              'sameAs' => $org['sameAs'],
+          ],
+          [
+              '@type' => 'WebSite',
+              '@id' => $site['baseUrl'] . '#website',
+              'url' => $site['baseUrl'],
+              'name' => $org['name'],
+              'potentialAction' => [
+                  '@type' => 'SearchAction',
+                  'target' => $site['baseUrl'] . '/search?q={search_term_string}',
+                  'query' => 'required name=search_term_string',
+              ],
+          ],
+      ],
+  ];
+  ?>
   <script
-    type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"<?= $site['baseUrl'] ?>#contact","name":"КАВ СТАЛЬ","url":"<?= $site['baseUrl'] ?>","telephone":"+7-495-989-24-20","email":"<?= $site['email'] ?>","address":{"@type":"PostalAddress","streetAddress":"Семёновская площадь, 7","addressLocality":"Москва","addressRegion":"Московская область","postalCode":"115035","addressCountry":"RU"},"openingHours":"Mo-Su 09:00-18:00"},{"@type":"WebSite","@id":"<?= $site['baseUrl'] ?>#website","url":"<?= $site['baseUrl'] ?>","name":"КАВ СТАЛЬ","potentialAction":{"@type":"SearchAction","target":"<?= $site['baseUrl'] ?>/search?q={search_term_string}","query":"required name=search_term_string"}}]}</script>
+    type="application/ld+json"><?= json_encode($homeLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+
+  <!-- LCP: главное изображение hero -->
+  <link rel="preload" as="image" href="/public/assets/images/bgpage/hero/bg.jpeg" fetchpriority="high">
 
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" as="style"
     onload="this.onload=null;this.rel='stylesheet'">
@@ -1051,7 +1086,7 @@
           <div>
             <span class="inline-block bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-3">ЛЕДУЩАЯ УСЛУГА</span>
             <h3 class="text-xl lg:text-2xl font-bold text-gray-900 mb-3">Комплексное снабжение<br>металлопрокатом</h3>
-            <p class="text-gray-500 text-sm leading-relaxed mb-5">Работаем с поставщиками по всей России. Подбираем оптимальные условия по цене и срокам. Оставьте заявку — подберём материал под вашу задачу.</p>
+            <p class="text-gray-500 text-sm leading-relaxed mb-5">Работаем с заводами и отгружаем по всей России. Подбираем оптимальные условия по цене и срокам. Оставьте заявку — подберём материал под вашу задачу.</p>
             <ul class="space-y-2 mb-6">
               <li class="flex items-center gap-2 text-sm text-gray-600">
                 <svg class="w-5 h-5 text-red-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/></svg>
