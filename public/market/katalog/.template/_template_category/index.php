@@ -397,6 +397,14 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
     <?php
     $offerCatalogItems = [];
     $listingItems = [];
+    // Одинаковые названия у разных легитимных вариантов: добавляем реальные отличия, а не удаляем товары.
+    $schemaNameCounts = [];
+    foreach ($allCategoryProducts as $countProduct) {
+        $countName = trim((string) ($countProduct['name'] ?? $countProduct['title'] ?? 'Позиция'));
+        $countKey = mb_strtolower($countName);
+        $schemaNameCounts[$countKey] = ($schemaNameCounts[$countKey] ?? 0) + 1;
+    }
+    $schemaNameSeen = [];
     foreach (array_slice($allCategoryProducts, 0, 50) as $i => $lp) {
         $lpUnits = $lp['units'] ?? [];
         $lpPrice = null;
@@ -408,9 +416,29 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
         $lpUrl = $lp['seo']['canonicalUrl'] ?? '/market';
         if (!preg_match('#^https?://#i', (string) $lpUrl)) $lpUrl = $site['baseUrl'] . $lpUrl;
         $lpImage = $lp['images'][0] ?? ($site['baseUrl'] . '/public/assets/images/bgpage/product.png');
+        $lpOriginalName = trim((string) ($lp['name'] ?? $lp['title'] ?? 'Позиция'));
+        $lpName = $lpOriginalName;
+        $lpOriginalKey = mb_strtolower($lpOriginalName);
+        if (($schemaNameCounts[$lpOriginalKey] ?? 0) > 1) {
+            $lpSuffix = trim((string) ($lp['title'] ?? ''));
+            if ($lpSuffix === '') $lpSuffix = trim((string) ($lp['specs']['Марка'] ?? ''));
+            if ($lpSuffix === '') $lpSuffix = trim((string) ($lp['specs']['Размер'] ?? $lp['specs']['диаметр'] ?? ''));
+            if ($lpSuffix === '') $lpSuffix = trim((string) ($lp['diameter'] ?? ''));
+            if ($lpSuffix === '') $lpSuffix = trim((string) ($lp['id'] ?? ''));
+            if ($lpSuffix !== '' && !str_contains(mb_strtolower($lpOriginalName), mb_strtolower($lpSuffix))) {
+                $lpName .= ' — ' . $lpSuffix;
+            }
+        }
+        $lpFinalKey = mb_strtolower($lpName);
+        if (isset($schemaNameSeen[$lpFinalKey])) {
+            $lpName .= ' — ' . trim((string) ($lp['id'] ?? ($i + 1)));
+            $lpFinalKey = mb_strtolower($lpName);
+        }
+        $schemaNameSeen[$lpFinalKey] = true;
+
         $lpItem = [
             '@type' => 'Offer',
-            'name' => $lp['name'] ?? ($lp['title'] ?? 'Позиция'),
+            'name' => $lpName,
             'url' => $lpUrl,
             'priceCurrency' => 'RUB',
             'availability' => !empty($lp['in_stock']) ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
@@ -422,7 +450,7 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
         $listingItems[] = [
             '@type' => 'ListItem',
             'position' => $i + 1,
-            'name' => $lp['name'] ?? ($lp['title'] ?? 'Позиция'),
+            'name' => $lpName,
             'url' => $lpUrl,
         ];
     }
