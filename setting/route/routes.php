@@ -544,21 +544,34 @@ function redirectOldKatalog(string $katalog, ?string $subcategory = null, ?strin
             exit;
         }
     }
-    // Каноникализация дубля: /cat/cat-sub -> /cat/sub (короткий canonical)
-    // ID подкатегорий хранится как "cat-sub", но canonical всегда "/cat/sub"
+    // Канонизация legacy-дубля `/cat/cat-sub` -> `/cat/sub`.
+    // Не срезаем `cat-`, если оригинальная подкатегория `cat-sub` уже существует
+    // (например, `/truby/truby-elektrosvarnye` — реальный раздел, а не алиас).
     if ($subcategory !== null && str_starts_with($subcategory, $katalog . '-')) {
         $short = substr($subcategory, strlen($katalog) + 1);
         if ($short !== '' && $short !== $subcategory) {
-            http_response_code(301);
-            $path = '/market/katalog/' . $katalog . '/' . $short;
-            if ($name !== null) {
-                $path .= '/' . $name;
+            $subcategoryIds = [];
+            foreach (Functions::listProducts() as $p) {
+                if (($p['badge'] ?? '') !== 'Подкатегория') continue;
+                $subId = (string) ($p['categories']['id'] ?? '');
+                if ($subId !== '') $subcategoryIds[$subId] = true;
             }
-            if (!empty($_SERVER['QUERY_STRING'])) {
-                $path .= '?' . $_SERVER['QUERY_STRING'];
+            $originalSubId = $katalog . '-' . $subcategory;
+            $shortSubId = $katalog . '-' . $short;
+            $originalExists = isset($subcategoryIds[$originalSubId]) || isset($subcategoryIds[$subcategory]);
+            $shortExists = isset($subcategoryIds[$shortSubId]) || isset($subcategoryIds[$short]);
+            if (!$originalExists && $shortExists) {
+                http_response_code(301);
+                $path = '/market/katalog/' . $katalog . '/' . $short;
+                if ($name !== null) {
+                    $path .= '/' . $name;
+                }
+                if (!empty($_SERVER['QUERY_STRING'])) {
+                    $path .= '?' . $_SERVER['QUERY_STRING'];
+                }
+                header('Location: ' . $path);
+                exit;
             }
-            header('Location: ' . $path);
-            exit;
         }
     }
     if (!$defaultNew && !array_key_exists($katalog, $catDefaults)) {
