@@ -604,7 +604,7 @@ class Functions
      */
     public static function getCatalogCards(): array
     {
-        $cached = self::cacheGet('catalog_cards_v7', self::$_cacheTtl);
+        $cached = self::cacheGet('catalog_cards_v5', self::$_cacheTtl);
         if ($cached !== null) {
             return $cached;
         }
@@ -689,7 +689,7 @@ class Functions
         }
 
         $result = ['list' => $cats, 'all' => $all];
-        self::cacheSet('catalog_cards_v7', $result);
+        self::cacheSet('catalog_cards_v5', $result);
         return $result;
     }
 
@@ -703,7 +703,7 @@ class Functions
      */
     public static function getCatalogTree(): array
     {
-        $cached = self::cacheGet('catalog_tree_v7', self::$_cacheTtl);
+        $cached = self::cacheGet('catalog_tree_v5', self::$_cacheTtl);
         if ($cached !== null) {
             return $cached;
         }
@@ -782,7 +782,7 @@ class Functions
         unset($subs);
 
         $result = ['categories' => $categories, 'subcategories' => $subFlat];
-        self::cacheSet('catalog_tree_v7', $result);
+        self::cacheSet('catalog_tree_v5', $result);
         return $result;
     }
 
@@ -800,7 +800,7 @@ class Functions
             return self::$_marketProductsCache;
         }
 
-        $cached = self::cacheGet('market_products_v7', self::$_cacheTtl);
+        $cached = self::cacheGet('market_products_v5', self::$_cacheTtl);
         if ($cached !== null) {
             self::$_marketProductsCache = $cached;
             return $cached;
@@ -836,7 +836,7 @@ class Functions
             ];
         }
 
-        self::cacheSet('market_products_v7', $light);
+        self::cacheSet('market_products_v5', $light);
         self::$_marketProductsCache = $light;
         return $light;
     }

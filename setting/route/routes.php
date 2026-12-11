@@ -546,7 +546,7 @@ function redirectOldKatalog(string $katalog, ?string $subcategory = null, ?strin
     }
     // Канонизация legacy-дубля `/cat/cat-sub` -> `/cat/sub`.
     // Не срезаем `cat-`, если оригинальная подкатегория `cat-sub` уже существует
-    // (например, `/truby/truby-elektrosvarnye` — реальный раздел, а не алиас).
+    // (например, `/market/katalog/truby/truby-elektrosvarnye` — реальный раздел, а не алиас).
     if ($subcategory !== null && str_starts_with($subcategory, $katalog . '-')) {
         $short = substr($subcategory, strlen($katalog) + 1);
         if ($short !== '' && $short !== $subcategory) {
@@ -556,10 +556,10 @@ function redirectOldKatalog(string $katalog, ?string $subcategory = null, ?strin
                 $subId = (string) ($p['categories']['id'] ?? '');
                 if ($subId !== '') $subcategoryIds[$subId] = true;
             }
-            $originalSubId = $katalog . '-' . $subcategory;
-            $shortSubId = $katalog . '-' . $short;
-            $originalExists = isset($subcategoryIds[$originalSubId]) || isset($subcategoryIds[$subcategory]);
-            $shortExists = isset($subcategoryIds[$shortSubId]) || isset($subcategoryIds[$short]);
+            $originalId = $katalog . '-' . $subcategory;
+            $shortId = $katalog . '-' . $short;
+            $originalExists = isset($subcategoryIds[$originalId]);
+            $shortExists = isset($subcategoryIds[$shortId]);
             if (!$originalExists && $shortExists) {
                 http_response_code(301);
                 $path = '/market/katalog/' . $katalog . '/' . $short;

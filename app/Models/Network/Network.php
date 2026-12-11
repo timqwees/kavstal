@@ -419,7 +419,7 @@ class Network extends Session
         }
 
         if (!$findRoute) {
-            header("HTTP/1.1 404 Страница не найдена");
+            http_response_code(404);
             (new Routes())->error_404($route);
             exit();
         }

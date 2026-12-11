@@ -38,11 +38,11 @@ $paymentLabel = App\Models\Order\Order::paymentLabel($order['payment_method'] ??
                 <div class="bg-gray-50 rounded-xl p-5">
                     <h3 class="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2"><i class="fas fa-user text-red-500"></i>Данные покупателя</h3>
                     <div class="space-y-2 text-sm">
-                        <div class="flex justify-between"><span class="text-gray-500">ФИО:</span><span class="font-medium"><?= htmlspecialchars($order['customer_name']) ?></span></div>
-                        <div class="flex justify-between"><span class="text-gray-500">Телефон:</span><span class="font-medium"><?= htmlspecialchars($order['customer_phone']) ?></span></div>
-                        <div class="flex justify-between"><span class="text-gray-500">Email:</span><span class="font-medium"><?= htmlspecialchars($order['customer_email'] ?: '—') ?></span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">ФИО:</span><span class="font-medium"><?= htmlspecialchars((string) ($order['customer_name'] ?? '')) ?></span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Телефон:</span><span class="font-medium"><?= htmlspecialchars((string) ($order['customer_phone'] ?? '')) ?></span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Email:</span><span class="font-medium"><?= htmlspecialchars(($order['customer_email'] ?? '') ?: '—') ?></span></div>
                         <?php if (!empty($order['comment'])): ?>
-                        <div class="flex justify-between"><span class="text-gray-500">Комментарий:</span><span class="font-medium" style="text-align:end;"><?= htmlspecialchars($order['comment']) ?></span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Комментарий:</span><span class="font-medium" style="text-align:end;"><?= htmlspecialchars((string) $order['comment']) ?></span></div>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -50,7 +50,11 @@ $paymentLabel = App\Models\Order\Order::paymentLabel($order['payment_method'] ??
                     <h3 class="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2"><i class="fas fa-shopping-cart text-red-500"></i>Детали заказа</h3>
                     <div class="space-y-2 text-sm">
                         <div class="flex justify-between"><span class="text-gray-500">Номер:</span><span class="font-medium">#<?= $order['id'] ?? '' ?></span></div>
-                        <div class="flex justify-between"><span class="text-gray-500">Дата:</span><span class="font-medium"><?= date('d.m.Y H:i', strtotime($order['created_at'])) ?></span></div>
+                        <?php
+                        $createdAtRaw = trim((string) ($order['created_at'] ?? ''));
+                        $createdAtTs = $createdAtRaw !== '' ? strtotime($createdAtRaw) : false;
+                        ?>
+                        <div class="flex justify-between"><span class="text-gray-500">Дата:</span><span class="font-medium"><?= $createdAtTs !== false ? date('d.m.Y H:i', $createdAtTs) : '—' ?></span></div>
                         <div class="flex justify-between"><span class="text-gray-500">Доставка:</span><span class="font-medium"><?= htmlspecialchars($deliveryLabel) ?></span></div>
                         <div class="flex justify-between"><span class="text-gray-500">Оплата:</span><span class="font-medium"><?= htmlspecialchars($paymentLabel) ?></span></div>
                     </div>
@@ -70,7 +74,7 @@ $paymentLabel = App\Models\Order\Order::paymentLabel($order['payment_method'] ??
                 </div>
                 <div class="border-t border-gray-200 pt-3 mt-3 flex justify-between items-center">
                     <span class="text-gray-900 font-bold">Итого</span>
-                    <span class="text-xl font-bold text-red-500"><?= number_format((float)$order['total'], 2, ',', ' ') ?> ₽</span>
+                    <span class="text-xl font-bold text-red-500"><?= number_format((float)($order['total'] ?? 0), 2, ',', ' ') ?> ₽</span>
                 </div>
             </div>
             <?php endif; ?>
@@ -80,7 +84,7 @@ $paymentLabel = App\Models\Order\Order::paymentLabel($order['payment_method'] ??
                     class="group inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-red-500 to-red-500 text-white rounded-xl font-bold text-base hover:from-red-500 hover:to-red-500 transition gap-3 shadow-lg shadow-red-200">
                     <i class="fas fa-file-pdf text-lg group-hover:scale-110 transition-transform"></i>
                     <span>Скачать PDF-счёт</span>
-                    <span class="text-xs opacity-75">(<?= number_format((float)$order['total'], 0, ',', ' ') ?> ₽)</span>
+                    <span class="text-xs opacity-75">(<?= number_format((float)($order['total'] ?? 0), 0, ',', ' ') ?> ₽)</span>
                 </a>
                 <a href="/market"
                     class="inline-flex items-center justify-center px-8 py-4 border-2 border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 hover:border-gray-300 transition gap-2">

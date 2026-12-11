@@ -22,7 +22,7 @@
     </button>
 
     <div class="kavstal-contact-widget__cards" id="kavstalContactWidgetCards" role="dialog"
-        aria-label="Контакты для связи" aria-hidden="true" inert>
+        aria-label="Контакты для связи" aria-hidden="true" inert hidden>
         <div class="kavstal-contact-widget__header">
             <span class="kavstal-contact-widget__header-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
@@ -173,6 +173,8 @@
 
     .kavstal-contact-widget__cards::-webkit-scrollbar { width: 8px; }
     .kavstal-contact-widget__cards::-webkit-scrollbar-thumb { background: rgba(107,114,128,.28); border-radius: 999px; }
+    /* Keep animated visibility controlled by `.is-open`, while preserving `hidden`. */
+    .kavstal-contact-widget__cards[hidden] { display: grid; }
 
     .kavstal-contact-widget.is-open .kavstal-contact-widget__cards {
         transform: translateY(0) scale(1);
@@ -443,12 +445,12 @@
         config.forEach(function (item, i) {
             var card = makeCard(item);
             card.style.setProperty('--i', i);
-            card.setAttribute('aria-label', (card.querySelector('.kavstal-contact-widget__title') || {}).textContent + ': ' + (card.querySelector('.kavstal-contact-widget__subtitle') || {}).textContent);
             cards.appendChild(card);
         });
 
         function setOpen(open) {
             root.classList.toggle('is-open', open);
+            cards.hidden = !open;
             cards.setAttribute('aria-hidden', open ? 'false' : 'true');
             if ('inert' in cards) cards.inert = !open;
             else if (open) cards.removeAttribute('inert');
@@ -463,7 +465,17 @@
             setOpen(open);
             if (open) {
                 var first = cards.querySelector('a');
-                if (first) first.focus({ preventScroll: true });
+                if (first) {
+                    if (typeof requestAnimationFrame === 'function') {
+                        requestAnimationFrame(function () {
+                            requestAnimationFrame(function () {
+                                if (root.classList.contains('is-open')) first.focus({ preventScroll: true });
+                            });
+                        });
+                    } else {
+                        first.focus({ preventScroll: true });
+                    }
+                }
             } else {
                 toggle.focus({ preventScroll: true });
             }
