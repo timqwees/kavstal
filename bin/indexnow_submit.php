@@ -5,9 +5,9 @@ declare(strict_types=1);
  * IndexNow submission для kavstal.ru.
  *
  * Использование:
- *   php tools/indexnow_submit.php --sitemap          # все URL из sitemap.xml
- *   php tools/indexnow_submit.php --urls urls.txt     # список URL по одному в строке
- *   php tools/indexnow_submit.php https://site/a https://site/b
+ *   php bin/indexnow_submit.php --sitemap          # все URL из sitemap.xml
+ *   php bin/indexnow_submit.php --urls urls.txt     # список URL по одному в строке
+ *   php bin/indexnow_submit.php https://site/a https://site/b
  *
  * Ключ IndexNow: 9c4e7a1b5d8f2a6c
  * Файл-ключ должен лежать в корне сайта: /9c4e7a1b5d8f2a6c.txt

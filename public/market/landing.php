@@ -46,11 +46,11 @@ $minPriceLabel = $minPrice !== null
     : 'цена по запросу';
 
 $faqItems = [
-    'Сколько стоит ' . mb_strtolower($title) . ' в Москве?' => 'Цена — ' . $minPriceLabel . '. Точная стоимость зависит от марки, размера, объёма, резки в размер и актуального прайса.',
-    'Есть ли позиции в наличии?' => 'Основные позиции есть на складе в Москве; недостающие поставляются под заказ. Менеджер проверит наличие и срок отгрузки.',
-    'Какой ГОСТ / ТУ у продукции?' => 'Стандарт указан в карточке товара. Сертификаты качества ГОСТ/ТУ и паспорта предоставляются по запросу.',
-    'Можно ли резать в размер?' => 'Да, резка в размер по размерам заказчика. Резка от 50 ₽/рез; стоимость зависит от толщины и типа металла.',
-    'Как доставить?' => 'Доставка по Москве, Московской области и регионам России; самовывоз со склада. Отгрузка от 0–1 рабочего дня, транспортировка по срокам логистики.',
+    'Сколько стоит продукция из раздела «' . $title . '» в Москве?' => 'Цена — ' . $minPriceLabel . '. Точная стоимость зависит от марки, размера, объёма, резки в размер и актуального прайса.',
+    'Есть ли позиции из раздела «' . $title . '» в наличии?' => 'Основные позиции есть на складе в Москве; недостающие поставляются под заказ. Менеджер проверит наличие и срок отгрузки.',
+    'Какой ГОСТ / ТУ у продукции раздела «' . $title . '»?' => 'Стандарт указан в карточке товара. Сертификаты качества ГОСТ/ТУ и паспорта предоставляются по запросу.',
+    'Можно ли резать продукцию раздела «' . $title . '» в размер?' => 'Да, резка в размер по размерам заказчика. Резка от 50 ₽/рез; стоимость зависит от толщины и типа металла.',
+    'Как доставить продукцию раздела «' . $title . '»?' => 'Доставка по Москве, Московской области и регионам России; самовывоз со склада. Отгрузка от 0–1 рабочего дня, транспортировка по срокам логистики.',
     'Нужны закрывающие документы?' => 'Да, счета, акты, ТОРГ-12 / накладные, сертификаты и паспорта; НДС 22% при заказе для юридических лиц.',
 ];
 $faqLd = [];
@@ -90,12 +90,29 @@ $ld = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($title) ?></title>
-    <meta name="description" content="<?= htmlspecialchars($metaDescription) ?>">
+    <?php
+    // Если цена уже известна, выводим её прямо в title, не раздувая сниппет.
+    $displayTitle = $title;
+    if ($minPriceLabel !== '' && !str_contains($displayTitle, '₽') && !str_contains($displayTitle, 'от ')) {
+        $titleBase = preg_replace('/\s*—\s*цена$/u', '', $displayTitle) ?? $displayTitle;
+        $displayTitle = $titleBase . ' — цена ' . $minPriceLabel;
+        if (mb_strlen($displayTitle) > 65) $displayTitle = $titleBase . ' — ' . $minPriceLabel;
+        if (mb_strlen($displayTitle) > 65) $displayTitle = mb_strimwidth($displayTitle, 0, 65, '');
+    } elseif (mb_strlen($displayTitle) > 65) {
+        $displayTitle = mb_strimwidth($displayTitle, 0, 65, '');
+    }
+    $displayDescription = $metaDescription;
+    if ($minPriceLabel !== '' && !str_contains($displayDescription, '₽')) {
+        $withPrice = 'Цена ' . $minPriceLabel . '. ' . $displayDescription;
+        $displayDescription = mb_strimwidth($withPrice, 0, 170, '');
+    }
+    ?>
+    <title><?= htmlspecialchars($displayTitle) ?></title>
+    <meta name="description" content="<?= htmlspecialchars($displayDescription) ?>">
     <link rel="canonical" href="<?= htmlspecialchars($canonicalAbs) ?>">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-    <meta property="og:title" content="<?= htmlspecialchars($title) ?>">
-    <meta property="og:description" content="<?= htmlspecialchars($metaDescription) ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($displayTitle) ?>">
+    <meta property="og:description" content="<?= htmlspecialchars($displayDescription) ?>">
     <meta property="og:type" content="website">
     <meta property="og:url" content="<?= htmlspecialchars($canonicalAbs) ?>">
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">

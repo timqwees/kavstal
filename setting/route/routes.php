@@ -180,6 +180,9 @@ Routes::get('/market', function ($path = '/market/index.php') {
 Routes::get('/tools', function ($path = '/tools.php') {
     Routes::auto_element(dirname(__DIR__, 2) . '/public/market/other' . $path, get_defined_vars());
 });
+Routes::get('/tools/', function ($path = '/tools.php') {
+    Routes::auto_element(dirname(__DIR__, 2) . '/public/market/other' . $path, get_defined_vars());
+});
 //==================================================================================================//LANDINGS FOR SEARCH DEMAND
 $metalLandings = [
     [

@@ -521,6 +521,37 @@ class Functions
                 ]);
             }
 
+            // Снимаем только точные клоны. Не сливаем легитимные X-N с разными размером/маркой/характеристиками.
+            $seenProductKeys = [];
+            $dedupedProducts = [];
+            foreach ($products as $prod) {
+                $isRealProduct = ($prod['badge'] ?? '') !== 'Категория'
+                    && ($prod['badge'] ?? '') !== 'Подкатегория'
+                    && !empty($prod['seo']['canonicalUrl']);
+
+                if ($isRealProduct) {
+                    $unitsKey = $prod['units'] ?? [];
+                    $specsKey = $prod['specs'] ?? [];
+                    if (is_array($unitsKey)) ksort($unitsKey);
+                    if (is_array($specsKey)) ksort($specsKey);
+                    $dupKey = implode('|', [
+                        mb_strtolower(trim((string) ($prod['name'] ?? $prod['title'] ?? ''))),
+                        json_encode($unitsKey, JSON_UNESCAPED_UNICODE),
+                        (string) ($prod['categories']['parent_id'] ?? ''),
+                        (string) ($prod['categories']['id'] ?? ''),
+                        json_encode($specsKey, JSON_UNESCAPED_UNICODE),
+                        (string) ($prod['title'] ?? ''),
+                        (string) ($prod['diameter'] ?? ''),
+                    ]);
+                    if (isset($seenProductKeys[$dupKey])) {
+                        continue; // точный клон; старый X-N URL получает 301 на X, если X-N больше не существует
+                    }
+                    $seenProductKeys[$dupKey] = true;
+                }
+                $dedupedProducts[] = $prod;
+            }
+            $products = $dedupedProducts;
+
             // Гарантируем уникальность id (товары с одинаковым названием иначе
             // конфликтуют в корзине и поиске по прямой ссылке). Добавляем счётчик к дублям.
             $seenIds = [];
@@ -573,7 +604,7 @@ class Functions
      */
     public static function getCatalogCards(): array
     {
-        $cached = self::cacheGet('catalog_cards_v3', self::$_cacheTtl);
+        $cached = self::cacheGet('catalog_cards_v5', self::$_cacheTtl);
         if ($cached !== null) {
             return $cached;
         }
@@ -658,7 +689,7 @@ class Functions
         }
 
         $result = ['list' => $cats, 'all' => $all];
-        self::cacheSet('catalog_cards_v3', $result);
+        self::cacheSet('catalog_cards_v5', $result);
         return $result;
     }
 
@@ -672,7 +703,7 @@ class Functions
      */
     public static function getCatalogTree(): array
     {
-        $cached = self::cacheGet('catalog_tree_v3', self::$_cacheTtl);
+        $cached = self::cacheGet('catalog_tree_v5', self::$_cacheTtl);
         if ($cached !== null) {
             return $cached;
         }
@@ -751,7 +782,7 @@ class Functions
         unset($subs);
 
         $result = ['categories' => $categories, 'subcategories' => $subFlat];
-        self::cacheSet('catalog_tree_v3', $result);
+        self::cacheSet('catalog_tree_v5', $result);
         return $result;
     }
 
@@ -769,7 +800,7 @@ class Functions
             return self::$_marketProductsCache;
         }
 
-        $cached = self::cacheGet('market_products_v3', self::$_cacheTtl);
+        $cached = self::cacheGet('market_products_v5', self::$_cacheTtl);
         if ($cached !== null) {
             self::$_marketProductsCache = $cached;
             return $cached;
@@ -805,7 +836,7 @@ class Functions
             ];
         }
 
-        self::cacheSet('market_products_v3', $light);
+        self::cacheSet('market_products_v5', $light);
         self::$_marketProductsCache = $light;
         return $light;
     }

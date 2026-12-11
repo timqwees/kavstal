@@ -5,6 +5,20 @@ $productID = $name ?? basename(dirname(__FILE__));
 $product = Setting\route\function\Functions::showProduct($productID);
 $site = Setting\route\function\Functions::site();
 // 404 для неизвестного товара (Unknown / legacy Uknown) — до кэша, чтобы не отдавать закэшированный 200
+// Старые cloned URL X-2 / X-3 / X-4 / X-5 склеиваем одной 301 на канонический X.
+if (!empty($product['_not_found'])) {
+    $clonedBaseID = preg_replace('/-\d+$/', '', (string) $productID) ?? (string) $productID;
+    if ($clonedBaseID !== $productID) {
+        $clonedBaseProduct = Setting\route\function\Functions::showProduct($clonedBaseID);
+        if (empty($clonedBaseProduct['_not_found'])) {
+            $clonedTarget = (string) ($clonedBaseProduct['seo']['canonicalUrl'] ?? '/market');
+            http_response_code(301);
+            header('Location: ' . $clonedTarget, true, 301);
+            if (ob_get_level()) { ob_end_clean(); }
+            exit;
+        }
+    }
+}
 if (!empty($product['_not_found']) || ($product['title'] ?? '') === 'Uknown' || ($product['title'] ?? '') === 'Unknown') {
     http_response_code(404);
     // Удаляем битый кэш если есть (с учётом хоста)
@@ -1242,7 +1256,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                         ($product['in_stock'] ?? false)
                         ? 'Позиция есть на складе в Москве. Отгрузка возможна в день заказа или на следующий рабочий день, самовывоз — со склада.'
                         : 'Позиция поставляется под заказ. Срок отгрузки уточняйте у менеджера — в среднем от 1 до 3 рабочих дней.',
-                    'Какой ГОСТ распространяется на ' . ($product['name'] ?? 'данную продукцию') . '?' =>
+                    'Какой ГОСТ и ТУ указаны для позиции «' . ($product['name'] ?? 'данная продукция') . '»?' =>
                         'Продукция реализуется в соответствии с действующими ГОСТ и ТУ. Конкретный стандарт указан в карточке товара (характеристика «ГОСТ») или уточняется у менеджера при заказе.',
                     'Осуществляете ли вы резку металлопроката в размер?' =>
                         'Да, КАВ СТАЛЬ выполняет резку металлопроката в размер по требованию заказчика. Детали и стоимость согласовываются с менеджером.',

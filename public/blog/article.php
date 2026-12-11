@@ -32,6 +32,57 @@ if (!$article) {
 
 $pageUrl = $site['baseUrl'] . '/blog/' . htmlspecialchars($article['slug']);
 
+// Предыдущий генератор оставил одинаковые лиды/FAQ во многих статьях.
+// Не выводим эти вставки и не размечаем их как экспертный контент; удаляем только известные template-маркеры.
+function kavOwnImageUrl(string $img, string $siteBaseUrl, string $fallback = '/public/assets/images/bgpage/product.png'): string {
+    $img = trim($img);
+    if ($img === '') $img = $fallback;
+    if (preg_match('#^https?://#i', $img)
+        && !str_starts_with($img, $siteBaseUrl)
+        && !preg_match('#^https?://(www\.)?kavstal\.ru/#i', $img)) {
+        $img = $fallback;
+    }
+    return (str_starts_with($img, 'http://') || str_starts_with($img, 'https://')) ? $img : rtrim($siteBaseUrl, '/') . $img;
+}
+
+function kavHasGeneratedFiller(string $text): bool {
+    $text = mb_strtolower(trim(html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    if ($text === '') return false;
+    $needles = [
+        'экспертный разбор',
+        'актуально на осень-зиму',
+        'разбираем детально',
+        'востребованный запрос в строительный сезон',
+        'правильный выбор экономит',
+        'ниже — выжимка по сути',
+        'таблицы веса, гост, формулы',
+    ];
+    foreach ($needles as $needle) if (str_contains($text, $needle)) return true;
+    return false;
+}
+
+function kavRemoveGeneratedFiller(string $text): string {
+    $parts = preg_split('/\n\s*\n/u', $text, 2) ?: [$text];
+    if (count($parts) === 2 && kavHasGeneratedFiller($parts[0])) $text = $parts[1];
+
+    // Сгенерированный блок «Что это и зачем» без специфики темы.
+    if (preg_match('/## Что это и зачем\s+(.*?)(?=\n## |\z)/su', $text, $m) && kavHasGeneratedFiller($m[1])) {
+        $text = preg_replace('/## Что это и зачем\s+.*?(?=\n## |\z)/su', '', $text, 1) ?? $text;
+    }
+    // Универсальная таблица «Популярные размеры / ГОСТ / Вес / Цена» не относится ко всем темам.
+    if (preg_match('/## Таблица \/ сравнение\s+(.*?)(?=\n## |\z)/su', $text, $m)) {
+        $block = mb_strtolower($m[1]);
+        if (str_contains($block, 'популярные размеры') || str_contains($block, 'гост 5781-82, 10704-91, 19903-2015')) {
+            $text = preg_replace('/## Таблица \/ сравнение\s+.*?(?=\n## |\z)/su', '', $text, 1) ?? $text;
+        }
+    }
+    return trim($text);
+}
+
+if (!empty($article['content'])) $article['content'] = kavRemoveGeneratedFiller((string) $article['content']);
+if (kavHasGeneratedFiller((string) ($article['excerpt'] ?? ''))) $article['excerpt'] = '';
+if (kavHasGeneratedFiller((string) ($article['metaDescription'] ?? ''))) $article['metaDescription'] = '';
+
 $pageTitleSuffix = ' — Блог КАВ СТАЛЬ';
 $articleTitle = trim((string) ($article['title'] ?? ''));
 if (mb_strlen($articleTitle . $pageTitleSuffix) <= 65) {
@@ -44,7 +95,7 @@ if (mb_strlen($articleTitle . $pageTitleSuffix) <= 65) {
 $pageDescription = mb_strimwidth(trim((string) ($article['metaDescription'] ?? $article['excerpt'] ?? '')), 0, 170, '');
 
 $rawImg = $article['image'] ?? '/public/assets/images/bgpage/product.png';
-$ogImg = (str_starts_with($rawImg, 'http://') || str_starts_with($rawImg, 'https://')) ? $rawImg : $site['baseUrl'] . $rawImg;
+$ogImg = kavOwnImageUrl((string) $rawImg, (string) $site['baseUrl']);
 $datePublished = $article['created_at'] ?? '';
 $dateModified = $article['updated_at'] ?? $datePublished;
 
@@ -120,7 +171,8 @@ function renderContent(string $text, array $contentImages = []): string {
     return $html;
 }
 
-$contentHtml = renderContent($article['content'] ?? '', $article['contentImages'] ?? []);
+$contentImages = array_map(function ($imgSrc) use ($site) { return kavOwnImageUrl((string) $imgSrc, (string) $site['baseUrl']); }, $article['contentImages'] ?? []);
+$contentHtml = renderContent($article['content'] ?? '', $contentImages);
 
 // Оглавление с якорями + TL;DR
 $tocItems = [];
@@ -142,15 +194,26 @@ $contentHtml = preg_replace_callback('/<h2>(.*?)<\/h2>/su', function ($m) use (&
 }, $contentHtml) ?? $contentHtml;
 
 $tldrRaw = trim(strip_tags((string) ($article['excerpt'] ?? '')));
-if ($tldrRaw === '') {
-    $tldrRaw = trim(strip_tags((string) ($article['content'] ?? '')));
-    // Убираем markdown-символы таблиц/списков, чтобы короткий лид был читаемым
-    $tldrRaw = preg_replace('/[#*|>`-]+/u', ' ', $tldrRaw) ?? $tldrRaw;
+if ($tldrRaw === '' || kavHasGeneratedFiller($tldrRaw)) {
+    // Берём первый осмысленный абзац, пропуская заголовки, таблицы, списки и FAQ.
+    $tldrRaw = '';
+    foreach (explode("\n", (string) ($article['content'] ?? '')) as $line) {
+        $line = trim($line);
+        if ($line === '') continue;
+        if (str_starts_with($line, '#')) continue;
+        if (str_starts_with($line, '|')) continue;
+        if (str_starts_with($line, '>')) continue;
+        if (preg_match('/^(\d+\.\s+|-\s+|\*\*Вопрос:|Ответ:|Остались вопросы\?)/u', $line)) continue;
+        $tldrRaw = $line;
+        break;
+    }
+    if ($tldrRaw === '') $tldrRaw = $articleTitle;
 }
 $tldrWords = preg_split('/\s+/u', trim($tldrRaw), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 if (count($tldrWords) > 75) $tldrWords = array_slice($tldrWords, 0, 75);
 $tldr = trim(implode(' ', $tldrWords));
 if ($tldr !== '' && !preg_match('/[.!?…]$/u', $tldr)) $tldr .= '…';
+if (trim($pageDescription) === '' && $tldr !== '') $pageDescription = mb_strimwidth($tldr, 0, 170, '');
 
 $articleTags = array_map('trim', array_filter(array_map('trim', explode(',', $article['tags'] ?? '')), fn($t) => $t !== ''));
 $related = [];
@@ -876,8 +939,7 @@ $readTime = estimateReadTime($article['content'] ?? '');
                         <div class="sidebar-card__header">Читайте также</div>
                         <div class="sidebar-card__body">
                             <?php foreach ($related as $r):
-                                $rImg = $r['image'] ?? '/public/assets/images/bgpage/product.png';
-                                $rImg = (str_starts_with($rImg, 'http://') || str_starts_with($rImg, 'https://')) ? $rImg : $site['baseUrl'] . $rImg;
+                                $rImg = kavOwnImageUrl((string) ($r['image'] ?? '/public/assets/images/bgpage/product.png'), (string) $site['baseUrl']);
                                 $rDate = ozDateArticle($r['created_at'] ?? 'now');
                             ?>
                             <a href="<?= htmlspecialchars($site['baseUrl'] . '/blog/' . $r['slug']) ?>" class="sidebar-related-item">
@@ -911,8 +973,7 @@ $readTime = estimateReadTime($article['content'] ?? '');
                 <h2 class="section-title mb-5">Похожие статьи</h2>
                 <div class="related-cluster__grid">
                     <?php foreach ($related as $r):
-                        $rImg = $r['image'] ?? '/public/assets/images/bgpage/product.png';
-                        $rImg = (str_starts_with($rImg, 'http://') || str_starts_with($rImg, 'https://')) ? $rImg : $site['baseUrl'] . $rImg;
+                        $rImg = kavOwnImageUrl((string) ($r['image'] ?? '/public/assets/images/bgpage/product.png'), (string) $site['baseUrl']);
                         $rCat = $r['category'] ?? 'Статья';
                     ?>
                     <a href="<?= htmlspecialchars($site['baseUrl'] . '/blog/' . $r['slug']) ?>" class="related-cluster__card">
@@ -1012,6 +1073,18 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+<?php
+$authorName = trim((string) ($article['author'] ?? $site['company']));
+$siteName = trim((string) $site['company']);
+if ($authorName === '') $authorName = $siteName;
+$authorType = mb_strtolower($authorName) === mb_strtolower($siteName) ? 'Organization' : 'Person';
+$authorLd = ['@type' => $authorType, 'name' => $authorName];
+if ($authorType === 'Person') {
+    $authorLd['jobTitle'] = 'Специалист по металлопрокату';
+    if (!empty($article['authorUrl'])) $authorLd['url'] = $article['authorUrl'];
+    if (!empty($article['authorSameAs'])) $authorLd['sameAs'] = $article['authorSameAs'];
+}
+?>
 <script type="application/ld+json">
 {
     "@context": "https://schema.org",
@@ -1019,11 +1092,7 @@ document.addEventListener('DOMContentLoaded', function() {
     "headline": <?= json_encode($article['title'], JSON_UNESCAPED_UNICODE) ?>,
     "description": <?= json_encode($article['metaDescription'] ?? $article['excerpt'] ?? '', JSON_UNESCAPED_UNICODE) ?>,
     "image": <?= json_encode($ogImg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
-    "author": {
-        "@type": "Person",
-        "name": <?= json_encode($article['author'] ?? $site['company'], JSON_UNESCAPED_UNICODE) ?>,
-        "jobTitle": "Специалист по металлопрокату"
-    },
+    "author": <?= json_encode($authorLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
     "publisher": {
         "@type": "Organization",
         "@id": <?= json_encode($site['baseUrl'] . '#organization', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
@@ -1049,14 +1118,19 @@ if (!empty($article['content']) && str_contains($article['content'], 'FAQ')) {
         foreach ($m as $qa) {
             $q = trim(strip_tags($qa[1]));
             $a = trim(strip_tags($qa[2]));
-            if ($q && $a) $faqItems[] = ['@type'=>'Question','name'=>$q,'acceptedAnswer'=>['@type'=>'Answer','text'=>$a]];
+            $qLower = mb_strtolower($q);
+            $articleTitleKey = mb_strtolower(trim((string) $articleTitle));
+            $templateQuestion = kavHasGeneratedFiller($q . ' ' . $a);
+            $titleInjectedQuestion = $articleTitleKey !== '' && str_contains($qLower, $articleTitleKey);
+            if ($q && $a && !$templateQuestion && !$titleInjectedQuestion) $faqItems[] = ['@type'=>'Question','name'=>$q,'acceptedAnswer'=>['@type'=>'Answer','text'=>$a]];
         }
     }
     if (count($faqItems) >= 2) {
         $faqJson = ['@context'=>'https://schema.org','@type'=>'FAQPage','mainEntity'=>array_slice($faqItems,0,6)];
     }
 }
-if (!empty($article['content']) && str_contains($article['content'], 'Пошаговая инструкция')) {
+// HowTo эмитим только для явно проверенных пошаговых инструкций, не для авто-сгенерированных блоков.
+if (!empty($article['howto_verified']) && !empty($article['content']) && str_contains($article['content'], 'Пошаговая инструкция')) {
     preg_match_all('/\d+\.\s+(.+)/', $article['content'], $steps);
     $howSteps = [];
     foreach (array_slice($steps[1] ?? [],0,6) as $s) {

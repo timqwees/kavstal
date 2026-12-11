@@ -95,15 +95,19 @@
     <link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css">
   </noscript>
 
-  <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
+  <!-- Critical hero CSS is inlined below; remaining Tailwind utilities are deferred. -->
+  <link rel="preload" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>" as="style"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
+  </noscript>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
   <link rel="preload" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>">
   </noscript>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script>
+  <script src="<?= \Setting\route\function\Functions::assetVer('/public/assets/scripts/vendor/gsap.min.js') ?>" defer></script>
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/intl-tel-input@27.1.3/dist/css/intlTelInput.css" as="style"
     onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
@@ -667,8 +671,7 @@
 
     <script>
       document.addEventListener('DOMContentLoaded', function () {
-        if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
-        gsap.registerPlugin(ScrollTrigger);
+        if (typeof gsap === 'undefined') return;
 
         var hero = document.querySelector('.hero');
         if (!hero) return;

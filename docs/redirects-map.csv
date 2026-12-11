@@ -3,6 +3,8 @@ from,to,status
 /market/katalog/balashikha/{subcategory},/market/katalog/{subcategory},301
 /market/katalog/balashikha/{subcategory}/{name},/market/katalog/{subcategory},301
 /market/katalog/{katalog}/{subcategory-prefix},/market/katalog/{katalog}/{short},301
+/market/katalog/{katalog}/{subcategory}/{X-N},/market/katalog/{katalog}/{subcategory}/{X},301
+/market/katalog/{katalog}/{subcategory}/{X-2...X-5-cloned-duplicates},/market/katalog/{katalog}/{subcategory}/{X},301
 /market/katalog/sortovoy-prokat,/market/katalog,301
 /market/katalog/metizy,/market/katalog/krepezh-i-metizy,301
 /market/katalog/kachestvennye-stali,/market/katalog/kachestvennye-i-spetsialnye-stali,301
