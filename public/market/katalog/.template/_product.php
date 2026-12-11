@@ -1123,9 +1123,10 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
 
         <!-- Similar Products -->
         <?php
+        $originalProduct = $product; // FAQ и остальные блоки ниже должны видеть текущий товар, а не последний похожий
         $similarProducts = [];
-        if (!empty($product['categories']['id'])) {
-            $currentCatId = $product['categories']['id'];
+        if (!empty($originalProduct['categories']['id'])) {
+            $currentCatId = $originalProduct['categories']['id'];
             foreach ($allProducts as $p) {
                 if (isset($p['categories']['id']) && $p['categories']['id'] === $currentCatId && $p['id'] !== $productID) {
                     $similarProducts[] = $p;
@@ -1171,6 +1172,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                     </div>
                 </div>
         <?php endif; ?>
+        <?php $product = $originalProduct; ?>
 
         </div>
 
