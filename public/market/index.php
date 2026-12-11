@@ -17,7 +17,7 @@ $noindexMarket = $hasFilters || $marketPage > 1;
     <meta property="og:description" content="КАВ СТАЛЬ — поставки металлопроката по Москве и МО. Арматура, балка, круг, лист, полоса, проволока, профнастил, сваи, рельс, сетка, труба, уголок, швеллер.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="<?php echo $site['baseUrl']; ?>/market">
-    <meta property="og:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/market.png">
+    <meta property="og:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/market.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="КАВ СТАЛЬ">
@@ -25,7 +25,7 @@ $noindexMarket = $hasFilters || $marketPage > 1;
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="КАВ СТАЛЬ | Поставки металлопроката">
     <meta name="twitter:description" content="Поставки металлопроката по Москве и МО.">
-    <meta name="twitter:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/market.png">
+    <meta name="twitter:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/market.jpg">
     <meta name="robots" content="<?= $noindexMarket ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' ?>">
     <meta name="author" content="ООО 'КАВ Сталь'">
     <meta name="keywords" content="металлопрокат, арматура, балка, круг, лист, труба, Москва, МО, ГОСТ, КАВ СТАЛЬ">

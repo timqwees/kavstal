@@ -130,7 +130,7 @@ $services = [
         content="Резка металла от 50₽, гибка от 100₽, сварка от 300₽, порошковая покраска от 200₽/м². Доставка по Москве и МО.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="<?php echo $site['baseUrl']; ?>/services">
-    <meta property="og:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/market.png">
+    <meta property="og:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/market.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="КАВ СТАЛЬ">
@@ -140,7 +140,7 @@ $services = [
     <meta name="twitter:title" content="Услуги металлообработки — цены, заказать в Москве | КАВ СТАЛЬ">
     <meta name="twitter:description"
         content="Резка металла от 50₽, гибка от 100₽, сварка от 300₽, порошковая покраска от 200₽/м².">
-    <meta name="twitter:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/market.png">
+    <meta name="twitter:image" content="<?php echo $site['baseUrl']; ?>/public/assets/images/bgpage/market.jpg">
 
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <link rel="canonical" href="<?php echo $site['baseUrl']; ?>/services">

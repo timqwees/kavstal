@@ -34,7 +34,7 @@ $pageUrl = $site['baseUrl'] . '/blog/' . htmlspecialchars($article['slug']);
 
 // Предыдущий генератор оставил одинаковые лиды/FAQ во многих статьях.
 // Не выводим эти вставки и не размечаем их как экспертный контент; удаляем только известные template-маркеры.
-function kavOwnImageUrl(string $img, string $siteBaseUrl, string $fallback = '/public/assets/images/bgpage/product.png'): string {
+function kavOwnImageUrl(string $img, string $siteBaseUrl, string $fallback = '/public/assets/images/bgpage/product.jpg'): string {
     $img = trim($img);
     if ($img === '') $img = $fallback;
     if (preg_match('#^https?://#i', $img)
@@ -127,7 +127,7 @@ if (mb_strlen($articleTitle . $pageTitleSuffix) <= 65) {
 }
 $pageDescription = mb_strimwidth(trim((string) ($article['metaDescription'] ?? $article['excerpt'] ?? '')), 0, 170, '');
 
-$rawImg = $article['image'] ?? '/public/assets/images/bgpage/product.png';
+$rawImg = $article['image'] ?? '/public/assets/images/bgpage/product.jpg';
 $ogImg = kavOwnImageUrl((string) $rawImg, (string) $site['baseUrl']);
 $datePublished = $article['created_at'] ?? '';
 $dateModified = $article['updated_at'] ?? $datePublished;
@@ -997,7 +997,7 @@ $readTime = estimateReadTime($article['content'] ?? '');
                         <div class="sidebar-card__header">Читайте также</div>
                         <div class="sidebar-card__body">
                             <?php foreach ($related as $r):
-                                $rImg = kavOwnImageUrl((string) ($r['image'] ?? '/public/assets/images/bgpage/product.png'), (string) $site['baseUrl']);
+                                $rImg = kavOwnImageUrl((string) ($r['image'] ?? '/public/assets/images/bgpage/product.jpg'), (string) $site['baseUrl']);
                                 $rDate = ozDateArticle($r['created_at'] ?? 'now');
                             ?>
                             <a href="<?= htmlspecialchars($site['baseUrl'] . '/blog/' . $r['slug']) ?>" class="sidebar-related-item">
@@ -1031,7 +1031,7 @@ $readTime = estimateReadTime($article['content'] ?? '');
                 <h2 class="section-title mb-5">Похожие статьи</h2>
                 <div class="related-cluster__grid">
                     <?php foreach ($related as $r):
-                        $rImg = kavOwnImageUrl((string) ($r['image'] ?? '/public/assets/images/bgpage/product.png'), (string) $site['baseUrl']);
+                        $rImg = kavOwnImageUrl((string) ($r['image'] ?? '/public/assets/images/bgpage/product.jpg'), (string) $site['baseUrl']);
                         $rCat = $r['category'] ?? 'Статья';
                     ?>
                     <a href="<?= htmlspecialchars($site['baseUrl'] . '/blog/' . $r['slug']) ?>" class="related-cluster__card">

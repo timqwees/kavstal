@@ -27,7 +27,7 @@ $popularTags = array_slice(array_keys($tagCounts), 0, 10);
 $pageTitle = 'Блог КАВ СТАЛЬ — статьи о металлопрокате и ГОСТ';
 $pageDescription = 'Полезные статьи для закупщиков и инженеров: виды арматуры, балки, трубы, листовой прокат, таблицы веса, ГОСТ, резка и доставка металла. Советы профи от компании КАВ СТАЛЬ';
 $pageUrl = $site['baseUrl'] . '/blog';
-$ogImage = $site['baseUrl'] . '/public/assets/images/bgpage/market.png';
+$ogImage = $site['baseUrl'] . '/public/assets/images/bgpage/market.jpg';
 
 function ozDate(string $dateStr): string {
     $ts = strtotime($dateStr);
@@ -563,7 +563,7 @@ function estimateReadTime(string $content): int {
             <?php if (!empty($articles)):
                 $f = $articles[0];
                 $fUrl = $site['baseUrl'] . '/blog/' . htmlspecialchars($f['slug']);
-                $fImg = $f['image'] ?? '/public/assets/images/bgpage/product.png';
+                $fImg = $f['image'] ?? '/public/assets/images/bgpage/product.jpg';
                 $fImg = (str_starts_with($fImg, 'http')) ? $fImg : $site['baseUrl'] . $fImg;
                 $fReadTime = estimateReadTime($f['content'] ?? '');
             ?>
@@ -593,7 +593,7 @@ function estimateReadTime(string $content): int {
             <div class="articles-grid" id="articles-grid">
                 <?php foreach ($articles as $idx => $a):
                     $aUrl = $site['baseUrl'] . '/blog/' . htmlspecialchars($a['slug']);
-                    $aImg = $a['image'] ?? '/public/assets/images/bgpage/product.png';
+                    $aImg = $a['image'] ?? '/public/assets/images/bgpage/product.jpg';
                     $aImg = (str_starts_with($aImg, 'http')) ? $aImg : $site['baseUrl'] . $aImg;
                     $authorInitial = mb_substr($a['author'] ?? $site['company'], 0, 1);
                     $aReadTime = estimateReadTime($a['content'] ?? '');

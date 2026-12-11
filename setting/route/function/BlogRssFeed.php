@@ -41,7 +41,7 @@ class BlogRssFeed
             if (empty($article['slug'])) continue;
 
             $url = $site['baseUrl'] . '/blog/' . htmlspecialchars($article['slug']);
-            $rawImg = $article['image'] ?? '/public/assets/images/bgpage/product.png';
+            $rawImg = $article['image'] ?? '/public/assets/images/bgpage/product.jpg';
             $img = (str_starts_with($rawImg, 'http://') || str_starts_with($rawImg, 'https://')) ? $rawImg : $site['baseUrl'] . $rawImg;
 
             $ts = !empty($article['created_at']) ? strtotime((string)$article['created_at']) : false;

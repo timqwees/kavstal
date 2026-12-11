@@ -356,14 +356,14 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
         content="<?= htmlspecialchars($canonicalAbs) ?>">
     <meta property="og:site_name" content="<?= htmlspecialchars($site['company']) ?>">
     <meta property="og:locale" content="ru_RU">
-    <meta property="og:image" content="<?= $site['baseUrl'] ?>/public/assets/images/bgpage/market.png">
+    <meta property="og:image" content="<?= $site['baseUrl'] ?>/public/assets/images/bgpage/market.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<?= htmlspecialchars($metaTitle) ?>">
     <meta name="twitter:description"
         content="<?= htmlspecialchars($metaDescription) ?>">
-    <meta name="twitter:image" content="<?= $site['baseUrl'] ?>/public/assets/images/bgpage/market.png">
+    <meta name="twitter:image" content="<?= $site['baseUrl'] ?>/public/assets/images/bgpage/market.jpg">
     <meta name="robots" content="<?= $noindexPage ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' ?>">
     <meta name="author" content="<?= htmlspecialchars($site['company']) ?>">
 
@@ -415,7 +415,7 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
         }
         $lpUrl = $lp['seo']['canonicalUrl'] ?? '/market';
         if (!preg_match('#^https?://#i', (string) $lpUrl)) $lpUrl = $site['baseUrl'] . $lpUrl;
-        $lpImage = $lp['images'][0] ?? ($site['baseUrl'] . '/public/assets/images/bgpage/product.png');
+        $lpImage = $lp['images'][0] ?? ($site['baseUrl'] . '/public/assets/images/bgpage/product.jpg');
         $lpOriginalName = trim((string) ($lp['name'] ?? $lp['title'] ?? 'Позиция'));
         $lpName = $lpOriginalName;
         $lpOriginalKey = mb_strtolower($lpOriginalName);

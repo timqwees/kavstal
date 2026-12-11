@@ -839,17 +839,18 @@
           $heroCards = [
             ['label' => 'Скидки до 15%', 'title' => 'Арматура А500С', 'subtitle' => 'от 45 000 ₽/т при заказе от 10 т', 'url' => '/market/katalog/armatura', 'img' => '/public/assets/images/products/Арматура/АРМАТУРА/арматура_гладкая.webp'],
             ['label' => 'Каталог', 'title' => 'Труба профильная', 'subtitle' => 'от 58 000 ₽/т, уточняйте наличие', 'url' => '/market/katalog/truby', 'img' => '/public/assets/images/products/Трубы/ТРУБЫ_ЭЛЕКТРОСВАРНЫЕ/труба_электросварная.webp'],
-            ['label' => 'Подбор', 'title' => 'Комплексное снабжение', 'subtitle' => 'металлопрокат под вашу задачу', 'url' => '/services', 'img' => '/public/assets/images/bgpage/market.png'],
+            ['label' => 'Подбор', 'title' => 'Комплексное снабжение', 'subtitle' => 'металлопрокат под вашу задачу', 'url' => '/services', 'img' => '/public/assets/images/bgpage/market.jpg'],
           ];
           foreach ($heroCards as $i => $c):
             $hd = @getimagesize(__DIR__ . $c['img']);
             $hw = $hd[0] ?? 800;
             $hh = $hd[1] ?? 533;
+            $heroSrcset = \Setting\route\function\Functions::responsiveImageAttributes($c['img'], '(max-width: 768px) 100vw, 400px');
             ?>
             <a href="<?= $c['url'] ?>"
               class="relative rounded-2xl overflow-hidden bg-white border border-gray-200 hover:shadow-lg transition-shadow block group">
               <div class="h-40 relative overflow-hidden">
-                <img src="<?= $c['img'] ?>" alt="<?= htmlspecialchars($c['title']) ?>" width="<?= $hw ?>" height="<?= $hh ?>" loading="lazy" decoding="async"
+                <img src="<?= $c['img'] ?>" alt="<?= htmlspecialchars($c['title']) ?>" width="<?= $hw ?>" height="<?= $hh ?>" loading="lazy" decoding="async"<?= $heroSrcset ?>
                   class="absolute inset-0 w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                 <div class="absolute bottom-0 left-0 right-0 p-4 text-white z-10">

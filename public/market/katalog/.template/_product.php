@@ -58,13 +58,13 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
         $defaultDescription = ($product['name'] ?? $product['title']) . ' — каталог продукции. Цены, характеристики, ГОСТ. Доставка по Москве и МО. Самовывоз.';
         $defaultKeywords = ($product['name'] ?? $product['title']) . ', каталог, металлопрокат, купить, цены, доставка Москва';
         $ogType = 'website';
-        $ogImage = '/public/assets/images/bgpage/market.png';
+        $ogImage = '/public/assets/images/bgpage/market.jpg';
     } else {
         $defaultTitle = ($product['name'] ?? $product['title']) . ' купить в Москве — характеристики, ГОСТ | КАВ СТАЛЬ';
         $defaultDescription = ($product['name'] ?? $product['title']) . ' — цена, характеристики, марка стали, ГОСТ. Уточняйте наличие и условия поставки у менеджера.';
         $defaultKeywords = ($product['name'] ?? $product['title'] ?? 'Товар') . ', ' . ($product['title'] ?? '') . ', купить ' . ($product['categories']['title'] ?? 'металлопрокат') . ', ' . ($product['categories']['title'] ?? '') . ', металлопрокат москва, сортовой прокат, купить арматуру, доставка металлопроката';
         $ogType = 'product';
-        $ogImage = '/public/assets/images/bgpage/product.png';
+        $ogImage = '/public/assets/images/bgpage/product.jpg';
     }
     // Защита от двойного протокола: изображения/канонические URL могут быть уже абсолютными
     $canonicalPath = (string) ($product['seo']['canonicalUrl'] ?? '/');
@@ -234,7 +234,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                 'name' => $product['name'] ?? $product['title'],
                 'description' => $product['description'] ?? '',
                 'url' => $site['baseUrl'] . ($product['seo']['canonicalUrl'] ?? '/'),
-                'image' => $product['images'][0] ?? $site['baseUrl'] . '/public/assets/images/bgpage/market.png',
+                'image' => $product['images'][0] ?? $site['baseUrl'] . '/public/assets/images/bgpage/market.jpg',
                 'mainEntity' => [
                     '@type' => 'ItemList',
                     'name' => $product['name'] ?? $product['title'],
