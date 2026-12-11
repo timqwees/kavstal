@@ -358,6 +358,8 @@ class Network extends Session
             }
         } else {
             $route = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/';
+            // Percent-encoded UTF-8 в URL (например, ² -> %C2%B2) приводим к реальному slug
+            $route = rawurldecode((string) $route);
             // Убираем дублирующиеся слэши (например, // -> /)
             $route = preg_replace('#/+#', '/', $route);
             if ($route === '') {
