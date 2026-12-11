@@ -283,8 +283,8 @@
         text-transform: uppercase;
         color: rgba(255, 255, 255, 0.7);
         margin-bottom: 20px;
-        opacity: 0;
-        transform: translateY(20px);
+        opacity: 1;
+        transform: none;
       }
 
       .hero-title {
@@ -295,8 +295,8 @@
         margin-bottom: 24px;
         word-break: normal;
         overflow-wrap: break-word;
-        opacity: 0;
-        transform: translateY(20px);
+        opacity: 1;
+        transform: none;
       }
 
       .hero-title span {
@@ -309,8 +309,8 @@
         color: rgba(255, 255, 255, 0.8);
         margin-bottom: 36px;
         max-width: 520px;
-        opacity: 0;
-        transform: translateY(20px);
+        opacity: 1;
+        transform: none;
       }
 
       .accent {
@@ -322,8 +322,8 @@
         display: flex;
         align-items: center;
         gap: 24px;
-        opacity: 0;
-        transform: translateY(20px);
+        opacity: 1;
+        transform: none;
       }
 
       .hero-cta {
@@ -452,8 +452,8 @@
       .hero-stat {
         padding: 32px 60px;
         border-right: 1px solid rgba(255, 255, 255, 0.15);
-        opacity: 0;
-        transform: translateY(30px);
+        opacity: 1;
+        transform: none;
       }
 
       .hero-stat:last-child {
@@ -707,49 +707,7 @@
           });
         });
 
-        /* ── Scroll parallax ── */
-        gsap.to(hero, {
-          yPercent: 15,
-          opacity: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: hero,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true,
-          }
-        });
-
-        var shape = document.querySelector('.hero-shape');
-        var content = document.querySelector('.hero-content');
-        var stats = document.querySelector('.hero-stats');
-
-        if (shape) {
-          gsap.to(shape, {
-            yPercent: 10,
-            scale: 1.08,
-            ease: 'none',
-            scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
-          });
-        }
-
-        if (content) {
-          gsap.to(content, {
-            y: -80,
-            opacity: 0,
-            ease: 'none',
-            scrollTrigger: { trigger: hero, start: '20% top', end: '70% top', scrub: true }
-          });
-        }
-
-        if (stats) {
-          gsap.to(stats, {
-            y: -40,
-            opacity: 0,
-            ease: 'none',
-            scrollTrigger: { trigger: hero, start: '30% top', end: '80% top', scrub: true }
-          });
-        }
+        /* Keep hero content visible; optional scroll effects require registered plugins. */
       });
     </script>
 
