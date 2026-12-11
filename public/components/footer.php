@@ -274,4 +274,3 @@ $phone_clean = '+' . ltrim(preg_replace('/[^0-9]/', '', $siteInfo['phone_clean']
 </script>
 <script src="<?= \Setting\route\function\Functions::assetVer('/public/assets/scripts/ajax-forms.js') ?>" defer></script>
 <?php include_once __DIR__ . '/modal.php'; ?>
-<?php include_once __DIR__ . '/widget-chatwoot.php'; ?>

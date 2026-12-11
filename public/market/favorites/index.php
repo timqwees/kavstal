@@ -216,7 +216,7 @@ $cartCount = App\Models\Cart\Cart::getCount();
             }
         }
     </script>
-    <?php include_once __DIR__ . '/../../components/widget-chatwoot.php'; ?>
+    <?php include_once __DIR__ . '/../../components/contact-widget.php'; ?>
 </body>
 
 </html>

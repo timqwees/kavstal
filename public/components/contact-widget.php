@@ -161,7 +161,7 @@
         var root = document.getElementById('kavstalContactWidget');
         if (!root) return;
 
-        // Убираем прежний внешний виджет (Chatwoot/Woot/WAMM), чтобы он не перекрывал кнопку.
+        // Убираем прежний внешний виджет (legacy Woot/WAMM), чтобы он не перекрывал кнопку.
         var legacySelector = [
             '.woot-widget-bubble',
             '.woot-widget',
