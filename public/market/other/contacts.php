@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Контакты | <?= htmlspecialchars($site['company']) ?> - Свяжитесь с нами</title>
     <meta name="description"
-        content="Контакты компании <?= htmlspecialchars($site['company']) ?> в Москве. Телефон <?= htmlspecialchars($site['phone']) ?>, адрес: <?= htmlspecialchars($site['address']) ?>. Режим работы: <?= htmlspecialchars($site['workingHours']) ?>.">
+        content="Контакты компании <?= htmlspecialchars($site['company']) ?> в Москве: телефон, адрес склада, режим работы и реквизиты. Позвоните или напишите — рассчитаем металлопрокат и доставку.">
 
     <meta property="og:title" content="Контакты | <?= htmlspecialchars($site['company']) ?>">
     <meta property="og:description" content="Контактная информация компании <?= htmlspecialchars($site['company']) ?>">

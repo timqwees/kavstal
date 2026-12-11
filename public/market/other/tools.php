@@ -14,6 +14,78 @@ $site = Setting\route\function\Functions::site();
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
     <?php include_once __DIR__ . '/../../components/seo-head.php'; ?>
+    <?php
+    $toolsUrl = $site['baseUrl'] . '/tools';
+    $toolsLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebApplication',
+        '@id' => $toolsUrl . '#app',
+        'name' => 'Калькуляторы металла КАВ СТАЛЬ',
+        'url' => $toolsUrl,
+        'description' => 'Онлайн-калькуляторы веса металла, арматуры на ленточный фундамент и поиска ГОСТ.',
+        'applicationCategory' => 'UtilityApplication',
+        'operatingSystem' => 'All',
+        'browserRequirements' => 'Requires JavaScript',
+        'inLanguage' => 'ru-RU',
+        'isAccessibleForFree' => true,
+        'offers' => [
+            '@type' => 'Offer',
+            'price' => '0',
+            'priceCurrency' => 'RUB',
+        ],
+        'publisher' => [
+            '@type' => 'Organization',
+            'name' => $site['company'],
+            'url' => $site['baseUrl'],
+            'logo' => $site['baseUrl'] . '/public/assets/images/icons/favicon/favicon.svg',
+        ],
+    ];
+    $weightHowTo = [
+        '@context' => 'https://schema.org',
+        '@type' => 'HowTo',
+        '@id' => $toolsUrl . '#weight-calculator',
+        'name' => 'Как рассчитать вес металла',
+        'description' => 'Пошаговый расчёт массы арматуры, квадрата, листа, трубы и уголка по размерам.',
+        'totalTime' => 'PT2M',
+        'step' => [
+            ['@type' => 'HowToStep', 'position' => 1, 'name' => 'Выберите вид проката', 'text' => 'Укажите арматуру, квадрат, лист, трубу, уголок или швеллер.'],
+            ['@type' => 'HowToStep', 'position' => 2, 'name' => 'Введите размеры', 'text' => 'Укажите диаметр, сторону, толщину стенки или толщину листа в миллиметрах.'],
+            ['@type' => 'HowToStep', 'position' => 3, 'name' => 'Укажите количество', 'text' => 'Введите длину в метрах, площадь листа в м² или количество штук.'],
+            ['@type' => 'HowToStep', 'position' => 4, 'name' => 'Получите результат', 'text' => 'Калькулятор покажет ориентировочную массу в килограммах и тоннах.'],
+        ],
+    ];
+    $foundationHowTo = [
+        '@context' => 'https://schema.org',
+        '@type' => 'HowTo',
+        '@id' => $toolsUrl . '#foundation-calculator',
+        'name' => 'Как рассчитать арматуру на ленточный фундамент',
+        'description' => 'Расчёт длины и массы арматуры для одного слоя сетки ленточного фундамента.',
+        'totalTime' => 'PT2M',
+        'step' => [
+            ['@type' => 'HowToStep', 'position' => 1, 'name' => 'Введите размеры фундамента', 'text' => 'Укажите длину и ширину ленты в метрах.'],
+            ['@type' => 'HowToStep', 'position' => 2, 'name' => 'Задайте шаг сетки', 'text' => 'Укажите расстояние между стержнями в миллиметрах.'],
+            ['@type' => 'HowToStep', 'position' => 3, 'name' => 'Выберите диаметр', 'text' => 'Введите диаметр арматуры в миллиметрах.'],
+            ['@type' => 'HowToStep', 'position' => 4, 'name' => 'Оцените объём', 'text' => 'Калькулятор покажет погонные метры, массу и запас 5% для одного слоя сетки.'],
+        ],
+    ];
+    $gostHowTo = [
+        '@context' => 'https://schema.org',
+        '@type' => 'HowTo',
+        '@id' => $toolsUrl . '#gost-search',
+        'name' => 'Как найти ГОСТ на металлопрокат',
+        'description' => 'Поиск стандарта по виду проката, названию или номеру ГОСТ.',
+        'totalTime' => 'PT1M',
+        'step' => [
+            ['@type' => 'HowToStep', 'position' => 1, 'name' => 'Введите запрос', 'text' => 'Укажите вид проката или номер стандарта, например «арматура» или «34028».'],
+            ['@type' => 'HowToStep', 'position' => 2, 'name' => 'Выберите подходящую строку', 'text' => 'Сверьте название продукции, номер ГОСТ и область применения.'],
+            ['@type' => 'HowToStep', 'position' => 3, 'name' => 'Подтвердите стандарт', 'text' => 'Уточните действующую редакцию ГОСТ и требования к партии у менеджера или в сертификате.'],
+        ],
+    ];
+    ?>
+    <script type="application/ld+json"><?= json_encode($toolsLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+    <script type="application/ld+json"><?= json_encode($weightHowTo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+    <script type="application/ld+json"><?= json_encode($foundationHowTo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+    <script type="application/ld+json"><?= json_encode($gostHowTo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 </head>
 
 <body class="bg-gray-50">

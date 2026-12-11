@@ -552,6 +552,25 @@ class Functions
             }
             $products = $dedupedProducts;
 
+            // Второй проход: одинаковое название = один товар для пользователя и для
+            // ItemList/OfferCatalog. CSV местами содержит клоны с чуть разными
+            // характеристиками; оставляем первый, остальные URL уходят 301 на базовый.
+            $seenProductNames = [];
+            $nameDedupedProducts = [];
+            foreach ($products as $prod) {
+                $isRealProduct = ($prod['badge'] ?? '') !== 'Категория'
+                    && ($prod['badge'] ?? '') !== 'Подкатегория';
+                if ($isRealProduct) {
+                    $nameKey = mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) ($prod['name'] ?? $prod['title'] ?? ''))));
+                    if ($nameKey !== '') {
+                        if (isset($seenProductNames[$nameKey])) continue;
+                        $seenProductNames[$nameKey] = true;
+                    }
+                }
+                $nameDedupedProducts[] = $prod;
+            }
+            $products = $nameDedupedProducts;
+
             // Гарантируем уникальность id (товары с одинаковым названием иначе
             // конфликтуют в корзине и поиске по прямой ссылке). Добавляем счётчик к дублям.
             $seenIds = [];
@@ -800,7 +819,7 @@ class Functions
             return self::$_marketProductsCache;
         }
 
-        $cached = self::cacheGet('market_products_v5', self::$_cacheTtl);
+        $cached = self::cacheGet('market_products_v6', self::$_cacheTtl);
         if ($cached !== null) {
             self::$_marketProductsCache = $cached;
             return $cached;
@@ -836,7 +855,7 @@ class Functions
             ];
         }
 
-        self::cacheSet('market_products_v5', $light);
+        self::cacheSet('market_products_v6', $light);
         self::$_marketProductsCache = $light;
         return $light;
     }

@@ -79,7 +79,40 @@ function kavRemoveGeneratedFiller(string $text): string {
     return trim($text);
 }
 
+/**
+ * Убирает авто-сгенерированный блок «Пошаговая инструкция (HowTo)»,
+ * если статья не размечена как проверенная инструкция. Шаги вида
+ * «оформите заявку» — воронка продаж, а не инструкция по теме.
+ */
+function kavRemoveUnverifiedHowTo(string $text, bool $verified): string {
+    if ($verified) return $text;
+    $text = preg_replace('/^##\s+Пошаговая инструкция.*?(?=^##\s+|\z)/msu', '', $text) ?? $text;
+    return trim(preg_replace('/\n{3,}/u', "\n\n", $text) ?? $text);
+}
+
+/**
+ * Убирает из видимого FAQ вопросы, которые собраны подстановкой полного
+ * заголовка статьи или шаблонного текста. Иначе пользователь видит вопрос,
+ * которого нет в FAQPage, и разметка расходится с текстом.
+ */
+function kavRemoveMismatchedFaq(string $text, string $title): string {
+    $titleKey = mb_strtolower(trim($title));
+    $text = preg_replace_callback(
+        '/\*\*Вопрос:\s*(.+?)\*\*\s*Ответ:\s*(.+?)(?=\n\s*\*\*Вопрос:|\n## |\z)/su',
+        function ($m) use ($titleKey) {
+            $question = mb_strtolower(trim(strip_tags($m[1])));
+            if ($titleKey !== '' && str_contains($question, $titleKey)) return '';
+            if (kavHasGeneratedFiller($m[1] . ' ' . $m[2])) return '';
+            return $m[0];
+        },
+        $text
+    ) ?? $text;
+    return trim(preg_replace('/\n{3,}/u', "\n\n", $text) ?? $text);
+}
+
 if (!empty($article['content'])) $article['content'] = kavRemoveGeneratedFiller((string) $article['content']);
+if (!empty($article['content'])) $article['content'] = kavRemoveUnverifiedHowTo((string) $article['content'], !empty($article['howto_verified']));
+if (!empty($article['content'])) $article['content'] = kavRemoveMismatchedFaq((string) $article['content'], (string) ($article['title'] ?? ''));
 if (kavHasGeneratedFiller((string) ($article['excerpt'] ?? ''))) $article['excerpt'] = '';
 if (kavHasGeneratedFiller((string) ($article['metaDescription'] ?? ''))) $article['metaDescription'] = '';
 
@@ -193,7 +226,8 @@ $contentHtml = preg_replace_callback('/<h2>(.*?)<\/h2>/su', function ($m) use (&
     return '<h2 id="' . htmlspecialchars($anchor, ENT_QUOTES, 'UTF-8') . '">' . $m[1] . '</h2>';
 }, $contentHtml) ?? $contentHtml;
 
-$tldrRaw = trim(strip_tags((string) ($article['excerpt'] ?? '')));
+$tldrRaw = trim((string) ($article['tldr'] ?? ''));
+if ($tldrRaw === '') $tldrRaw = trim(strip_tags((string) ($article['excerpt'] ?? '')));
 if ($tldrRaw === '' || kavHasGeneratedFiller($tldrRaw)) {
     // Берём первый осмысленный абзац, пропуская заголовки, таблицы, списки и FAQ.
     $tldrRaw = '';
@@ -204,16 +238,34 @@ if ($tldrRaw === '' || kavHasGeneratedFiller($tldrRaw)) {
         if (str_starts_with($line, '|')) continue;
         if (str_starts_with($line, '>')) continue;
         if (preg_match('/^(\d+\.\s+|-\s+|\*\*Вопрос:|Ответ:|Остались вопросы\?)/u', $line)) continue;
+        if (kavHasGeneratedFiller($line)) continue;
         $tldrRaw = $line;
         break;
     }
-    if ($tldrRaw === '') $tldrRaw = $articleTitle;
 }
 $tldrWords = preg_split('/\s+/u', trim($tldrRaw), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 if (count($tldrWords) > 75) $tldrWords = array_slice($tldrWords, 0, 75);
 $tldr = trim(implode(' ', $tldrWords));
 if ($tldr !== '' && !preg_match('/[.!?…]$/u', $tldr)) $tldr .= '…';
 if (trim($pageDescription) === '' && $tldr !== '') $pageDescription = mb_strimwidth($tldr, 0, 170, '');
+if (trim($pageDescription) === '') {
+    // Последний резерв: первый содержательный абзац статьи. Если его нет,
+    // используем заголовок без выдуманных фактов.
+    $plainContent = '';
+    foreach (explode("\n", (string) ($article['content'] ?? '')) as $line) {
+        $line = trim(strip_tags($line));
+        if (mb_strlen($line) < 80) continue;
+        if (str_starts_with($line, '#') || str_starts_with($line, '|') || str_starts_with($line, '-')) continue;
+        if (preg_match('/^(\d+\.\s+|\*\*|Ответ:|Остались вопросы\?|\[ \])/u', $line)) continue;
+        $plainContent = preg_replace('/\s+/u', ' ', $line) ?? $line;
+        break;
+    }
+    if ($plainContent !== '') {
+        $pageDescription = mb_strimwidth($plainContent, 0, 170, '…');
+    } else {
+        $pageDescription = mb_strimwidth($articleTitle . ' — статья в блоге КАВ СТАЛЬ.', 0, 170, '…');
+    }
+}
 
 $articleTags = array_map('trim', array_filter(array_map('trim', explode(',', $article['tags'] ?? '')), fn($t) => $t !== ''));
 $related = [];
@@ -1090,7 +1142,7 @@ if ($authorType === 'Person') {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "headline": <?= json_encode($article['title'], JSON_UNESCAPED_UNICODE) ?>,
-    "description": <?= json_encode($article['metaDescription'] ?? $article['excerpt'] ?? '', JSON_UNESCAPED_UNICODE) ?>,
+    "description": <?= json_encode($pageDescription !== '' ? $pageDescription : ($article['metaDescription'] ?? $article['excerpt'] ?? ''), JSON_UNESCAPED_UNICODE) ?>,
     "image": <?= json_encode($ogImg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
     "author": <?= json_encode($authorLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
     "publisher": {
@@ -1125,8 +1177,8 @@ if (!empty($article['content']) && str_contains($article['content'], 'FAQ')) {
             if ($q && $a && !$templateQuestion && !$titleInjectedQuestion) $faqItems[] = ['@type'=>'Question','name'=>$q,'acceptedAnswer'=>['@type'=>'Answer','text'=>$a]];
         }
     }
-    if (count($faqItems) >= 2) {
-        $faqJson = ['@context'=>'https://schema.org','@type'=>'FAQPage','mainEntity'=>array_slice($faqItems,0,6)];
+    if (count($faqItems) >= 1) {
+        $faqJson = ['@context'=>'https://schema.org','@type'=>'FAQPage','mainEntity'=>$faqItems];
     }
 }
 // HowTo эмитим только для явно проверенных пошаговых инструкций, не для авто-сгенерированных блоков.

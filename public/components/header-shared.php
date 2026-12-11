@@ -9,17 +9,21 @@ $tree = \Setting\route\function\Functions::getCatalogTree();
 $catalogCategories = $tree['categories'];
 $catalogSubcategories = $tree['subcategories'];
 ?>
-<link rel="preload" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/catalog-mega.min.css') ?>" as="style"
-  onload="this.onload=null;this.rel='stylesheet'">
-<noscript>
-  <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/catalog-mega.min.css') ?>">
-</noscript>
-<link rel="preload" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
-<noscript>
-  <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>">
-</noscript>
+<link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/catalog-mega.min.css') ?>">
+<link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>">
+<!-- Critical header layout: must apply before Tailwind loads, otherwise the header
+     jumps from static to fixed and shifts the whole page (CLS). -->
+<style id="critical-header-layout">
+  .fixed { position: fixed; }
+  .inset-x-0 { left: 0; right: 0; }
+  .top-0 { top: 0; }
+  .z-50 { z-index: 50; }
+  .bg-white { background-color: #fff; }
+  .kav-header-spacer { height: 92px; }
+  @media (min-width: 1024px) { .kav-header-spacer { height: 140px; } }
+</style>
 <!-- Fixed header wrapper -->
-<div class="fixed inset-x-0 top-0 z-50 bg-white">
+<div id="kav-fixed-header" class="fixed inset-x-0 top-0 z-50 bg-white">
 
   <!-- Top Bar -->
   <div class="hidden lg:block bg-white border-b border-gray-200 text-xs text-gray-500">
@@ -432,9 +436,22 @@ $catalogSubcategories = $tree['subcategories'];
 </div>
 <!-- /Fixed header wrapper -->
 
-<!-- Spacer for fixed header: 48px top bar + 64px header + 28px alert = 140px desktop, 92px mobile -->
-<div style="height:92px" class="lg:hidden"></div>
-<div style="height:140px" class="hidden lg:block"></div>
+<!-- Spacer for fixed header: 48px top bar + 64px header + 28px alert = 140px desktop, 92px mobile.
+     One element + inline critical CSS avoids the static/fixed double-height flash. -->
+<div class="kav-header-spacer" aria-hidden="true"></div>
+<script>
+  (function () {
+    var spacer = document.currentScript.previousElementSibling;
+    var header = document.getElementById('kav-fixed-header');
+    function sync() {
+      if (spacer && header) spacer.style.height = Math.ceil(header.getBoundingClientRect().height) + 'px';
+    }
+    sync();
+    window.addEventListener('load', sync);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
+    if (window.ResizeObserver && header) new ResizeObserver(sync).observe(header);
+  })();
+</script>
 
 <!-- Mobile Search Bar -->
 <div id="mobileSearchBar" class="lg:hidden hidden border-t border-gray-200 bg-white px-4 py-3">
