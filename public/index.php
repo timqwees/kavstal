@@ -1180,18 +1180,19 @@
     <!-- Видео-слайдер -->
     <?php $img = '/public/assets/images/services/stories/';
     $vid = '/public/assets/images/services/vides/';
+    $poster = '/public/assets/images/services/posters/';
     $info = '/public/assets/images/info/';
     $videoStories = [
-      ['title' => 'Лазерная резка металла', 'desc' => 'Высокоточная резка до 25 мм', 'video' => $vid . 'lazer.MP4', 'bg' => 'https://content.storage-cdn.ru/custom/vitrina/other/stories/37/content-31-4anv.png'],
-      ['title' => 'Гибка металла', 'desc' => 'Точная гибка листового металла', 'video' => $vid . 'gibkametalla.MP4', 'bg' => $img . 'ПРОФНАСТИЛ.webp'],
-      ['title' => 'Плазменная резка', 'desc' => 'Резка толстого металла до 150 мм', 'video' => $vid . 'plazma.MP4', 'bg' => $img . 'БАЛКА.webp'],
-      ['title' => 'Доставка металлопроката', 'desc' => 'В день оплаты по Москве и МО', 'video' => $vid . 'dostavka.MP4', 'bg' => $img . 'ШВЕЛЛЕР.webp'],
-      ['title' => 'Комплексное снабжение', 'desc' => 'Металлопрокат под вашу задачу', 'video' => $vid . 'postavka_sortovogo.MP4', 'bg' => $img . 'БАЛКА.webp'],
-      ['title' => 'Комплексная доставка на объект', 'desc' => 'Кран-борт, манипулятор, разгрузка', 'video' => $vid . 'dostavkaKD.MP4', 'bg' => $img . 'СВАИ.webp'],
-      ['title' => 'Горячее цинкование', 'desc' => 'Защита от коррозии на 50+ лет', 'video' => $vid . 'gorachiethinkirovanie.MP4', 'bg' => $img . 'УГОЛОК.webp'],
-      ['title' => 'Ленточнопильная резка', 'desc' => 'Точная резка балок и труб', 'video' => $vid . 'lentochnopilnik.MP4', 'bg' => $img . 'БАЛКА.webp'],
-      ['title' => 'Ручная резка металла', 'desc' => 'Индивидуальная резка по размерам', 'video' => $vid . 'ruchnairezka.MP4', 'bg' => $img . 'ПОЛОСА.webp'],
-      ['title' => 'Изоляция трубопроводов', 'desc' => 'Тепло- и звукоизоляция', 'video' => $vid . 'izolatiatrub.MP4', 'bg' => $img . 'ТРУБА.webp'],
+      ['title' => 'Лазерная резка металла', 'desc' => 'Высокоточная резка до 25 мм', 'video' => $vid . 'lazer.MP4', 'bg' => $poster . 'lazer.jpg'],
+      ['title' => 'Гибка металла', 'desc' => 'Точная гибка листового металла', 'video' => $vid . 'gibkametalla.MP4', 'bg' => $poster . 'gibkametalla.jpg'],
+      ['title' => 'Плазменная резка', 'desc' => 'Резка толстого металла до 150 мм', 'video' => $vid . 'plazma.MP4', 'bg' => $poster . 'plazma.jpg'],
+      ['title' => 'Доставка металлопроката', 'desc' => 'В день оплаты по Москве и МО', 'video' => $vid . 'dostavka.MP4', 'bg' => $poster . 'dostavka.jpg'],
+      ['title' => 'Комплексное снабжение', 'desc' => 'Металлопрокат под вашу задачу', 'video' => $vid . 'postavka_sortovogo.MP4', 'bg' => $poster . 'postavka_sortovogo.jpg'],
+      ['title' => 'Комплексная доставка на объект', 'desc' => 'Кран-борт, манипулятор, разгрузка', 'video' => $vid . 'dostavkaKD.MP4', 'bg' => $poster . 'dostavkaKD.jpg'],
+      ['title' => 'Горячее цинкование', 'desc' => 'Защита от коррозии на 50+ лет', 'video' => $vid . 'gorachiethinkirovanie.MP4', 'bg' => $poster . 'gorachiethinkirovanie.jpg'],
+      ['title' => 'Ленточнопильная резка', 'desc' => 'Точная резка балок и труб', 'video' => $vid . 'lentochnopilnik.MP4', 'bg' => $poster . 'lentochnopilnik.jpg'],
+      ['title' => 'Ручная резка металла', 'desc' => 'Индивидуальная резка по размерам', 'video' => $vid . 'ruchnairezka.MP4', 'bg' => $poster . 'ruchnairezka.jpg'],
+      ['title' => 'Изоляция трубопроводов', 'desc' => 'Тепло- и звукоизоляция', 'video' => $vid . 'izolatiatrub.MP4', 'bg' => $poster . 'izolatiatrub.jpg'],
     ]; ?>
     <style>
       .video-section {
