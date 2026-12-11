@@ -1040,7 +1040,7 @@
       <div class="lg:col-span-5 rounded-2xl overflow-hidden bg-white border border-gray-200 shadow-sm">
         <div class="p-6 lg:p-8 flex flex-col justify-between" style="min-height: 380px;">
           <div>
-            <span class="inline-block bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-3">ЛЕДУЩАЯ УСЛУГА</span>
+            <span class="inline-block bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-3">СЛЕДУЮЩАЯ УСЛУГА</span>
             <h3 class="text-xl lg:text-2xl font-bold text-gray-900 mb-3">Комплексное снабжение<br>металлопрокатом</h3>
             <p class="text-gray-500 text-sm leading-relaxed mb-5">Работаем с заводами и отгружаем по всей России. Подбираем оптимальные условия по цене и срокам. Оставьте заявку — подберём материал под вашу задачу.</p>
             <ul class="space-y-2 mb-6">
@@ -1106,7 +1106,7 @@
         <!-- Product card: Цветные металлы -->
         <a href="/market/katalog/tsvetnye-metally" class="group rounded-xl bg-white border border-gray-200 p-4 hover:shadow-lg hover:border-red-300 transition-all duration-200 block">
           <div class="w-10 h-10 rounded-lg bg-cyan-50 flex items-center justify-center mb-3 group-hover:bg-red-50 transition-colors">
-            <svg class="w-5 h-5 text-cyan-600 group-hover:text-red-500 transition-colors" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a48.667 48.667 0 00-1.37 8.532 1.48 1.48 0 001.683 1.274 1.48 1.48 0 001.378-1.274 1.48 1.48 0 001.378-1.274A48.637 48.637 0 0110.5 10.5a7.5 7.5 0 0114.08 3.84"/></svg>
+            <svg class="w-5 h-5 text-cyan-600 group-hover:text-red-500 transition-colors" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
           </div>
           <div class="text-sm font-semibold text-gray-800 group-hover:text-red-500 transition-colors">Цветные металлы</div>
           <div class="text-xs text-gray-400 mt-0.5">Алюминий, медь, латунь, бронза</div>
