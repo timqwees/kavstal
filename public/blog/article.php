@@ -979,11 +979,17 @@ $readTime = estimateReadTime($article['content'] ?? '');
                 <!-- Sidebar (4 cols) -->
                 <aside class="article-sidebar">
 
-                    <!-- Table of Contents -->
-                    <div class="sidebar-card" id="toc-sidebar" style="display:none">
+                    <!-- Table of Contents (рендерим сразу, чтобы блок не появлялся после загрузки и не сдвигал сайдбар) -->
+                    <?php if (count($tocItems) >= 2): ?>
+                    <div class="sidebar-card" id="toc-sidebar">
                         <div class="sidebar-card__header">Содержание</div>
-                        <div class="sidebar-card__body" id="toc-sidebar-body"></div>
+                        <div class="sidebar-card__body" id="toc-sidebar-body">
+                            <?php foreach ($tocItems as $tocItem): ?>
+                            <a href="#<?= htmlspecialchars($tocItem['anchor']) ?>" class="toc-link"><?= htmlspecialchars($tocItem['title']) ?></a>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
+                    <?php endif; ?>
 
                     <!-- Related Articles -->
                     <?php if (!empty($related)): ?>
@@ -1065,29 +1071,23 @@ $readTime = estimateReadTime($article['content'] ?? '');
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var articleBody = document.getElementById('article-body');
-    var tocSidebar = document.getElementById('toc-sidebar');
     var tocBody = document.getElementById('toc-sidebar-body');
 
     if (articleBody) {
         var h2s = articleBody.querySelectorAll('h2');
-        if (h2s.length >= 2 && tocSidebar && tocBody) {
-            tocSidebar.style.display = '';
-            h2s.forEach(function(h2, i) {
-                var id = 'section-' + i;
-                h2.id = id;
-                var link = document.createElement('a');
-                link.href = '#' + id;
-                link.className = 'toc-link';
-                link.textContent = h2.textContent;
+        if (tocBody && h2s.length >= 2) {
+            var tocLinks = tocBody.querySelectorAll('.toc-link');
+            tocLinks.forEach(function(link) {
                 link.addEventListener('click', function(e) {
+                    var href = link.getAttribute('href') || '';
+                    var target = href.charAt(0) === '#' ? document.getElementById(decodeURIComponent(href.slice(1))) : null;
+                    if (!target) return;
                     e.preventDefault();
-                    h2.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    history.pushState(null, '', '#' + id);
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    history.pushState(null, '', link.getAttribute('href'));
                 });
-                tocBody.appendChild(link);
             });
 
-            var tocLinks = tocBody.querySelectorAll('.toc-link');
             var observer = new IntersectionObserver(function(entries) {
                 entries.forEach(function(entry) {
                     if (entry.isIntersecting) {
