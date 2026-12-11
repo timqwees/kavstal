@@ -4,6 +4,7 @@ $slug = $slug ?? ($_GET['slug'] ?? '');
 
 // Слитые дубли / старые адреса — одной 301-цепочкой на каноническую статью
 $blogRedirects = [
+    'kak-vybrat-metall-dlya-mangala' => 'krug-stalnoy-20-30-40-sortament-gost',
     'stalnye-marok-stali' => 'marki-stali-st3-09g2s-s245-rasshifrovka',
     'gost-na-metalloprokat-spisok' => 'gosty-na-metalloprokat-polnyy-spisok-s-rasshifrovkoy',
     'kalkulyator-vesa-metalla-kak-schitat-bez-oshibok' => 'ves-metalloprokata-tablica',

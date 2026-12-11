@@ -733,6 +733,70 @@ usort($subIconKeys, fn($a, $b) => strlen($b) <=> strlen($a));
             <?php endif; ?>
         </div>
 
+        <!-- Landings by size / series -->
+        <?php
+        $landingLinksForCat = [];
+        if (empty($subcategoryID)) {
+            if ($categoryID === 'armatura') {
+                $landingLinksForCat = [
+                    ['Арматура 8 мм', '/armatura-8-mm'], ['Арматура 10 мм', '/armatura-10-mm'],
+                    ['Арматура 12 мм', '/armatura-12-mm'], ['Арматура 16 мм', '/armatura-16-mm'], ['Арматура А500С', '/armatura-a500s'],
+                ];
+            } elseif ($categoryID === 'balki') {
+                $landingLinksForCat = [['Балка двутавровая 20', '/balka-dvutavrovaya-20'], ['Балка двутавровая 30', '/balka-dvutavrovaya-30-s']];
+            } elseif ($categoryID === 'truby') {
+                $landingLinksForCat = [
+                    ['Труба 40×20', '/truba-profilnaya-40x20'], ['Труба 60×40', '/truba-profilnaya-60x40'],
+                    ['Труба 80×80', '/truba-profilnaya-80x80'], ['Труба 100×100', '/truba-profilnaya-100x100'],
+                ];
+            } elseif ($categoryID === 'shveller') {
+                $landingLinksForCat = [['Швеллер 10П', '/shveller-10p'], ['Швеллер 12П', '/shveller-12p'], ['Швеллер 16П', '/shveller-16p']];
+            }
+        }
+        ?>
+        <?php if ($landingLinksForCat): ?>
+        <div class="mb-6 rounded-xl border border-zinc-200 bg-white px-4 py-4">
+            <h2 class="text-sm font-semibold text-zinc-900 mb-3">Посадочные по размеру и серии</h2>
+            <div class="flex flex-wrap gap-3">
+                <?php foreach ($landingLinksForCat as $ll): ?>
+                    <a href="<?= htmlspecialchars($ll[1]) ?>" class="inline-flex px-3 py-2 rounded-lg bg-zinc-50 border border-zinc-200 text-sm text-zinc-700 hover:border-red-300 hover:text-red-500"><?= htmlspecialchars($ll[0]) ?></a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <!-- Related blog -->
+        <?php
+        $categoryBlogLinks = [];
+        $articlesJsonPath = dirname(__DIR__, 4) . '/blog/data/articles.json';
+        if (is_file($articlesJsonPath)) {
+            $blogArticles = json_decode((string) file_get_contents($articlesJsonPath), true) ?? [];
+            $categoryKey = mb_strtolower((string) $categoryID);
+            $categoryNameKey = mb_strtolower((string) ($categoryInfo['title'] ?? ''));
+            foreach ($blogArticles as $ba) {
+                $slug = (string) ($ba['slug'] ?? '');
+                if ($slug === '') continue;
+                $hay = mb_strtolower(($ba['title'] ?? '') . ' ' . ($ba['tags'] ?? '') . ' ' . ($ba['category'] ?? '') . ' ' . ($ba['content'] ?? ''));
+                $match = ($categoryKey !== '' && str_contains($hay, '/market/katalog/' . $categoryKey))
+                    || ($categoryNameKey !== '' && str_contains($hay, $categoryNameKey));
+                if ($match) {
+                    $categoryBlogLinks[] = ['title' => $ba['title'] ?? $slug, 'url' => '/blog/' . $slug];
+                    if (count($categoryBlogLinks) >= 3) break;
+                }
+            }
+        }
+        ?>
+        <?php if ($categoryBlogLinks): ?>
+        <div class="mb-6 rounded-xl border border-zinc-200 bg-white px-4 py-4">
+            <h2 class="text-sm font-semibold text-zinc-900 mb-3">По теме в блоге</h2>
+            <ul class="space-y-2 text-sm list-disc pl-5">
+                <?php foreach ($categoryBlogLinks as $bl): ?>
+                    <li><a href="<?= htmlspecialchars($bl['url']) ?>" class="text-red-500 hover:underline"><?= htmlspecialchars($bl['title']) ?></a></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+        <?php endif; ?>
+
         <!-- Conditions block -->
         <div class="mb-6 rounded-xl border border-zinc-200 bg-white px-4 py-4">
             <h2 class="text-sm font-semibold text-zinc-900 mb-3">Условия поставки</h2>

@@ -18,5 +18,6 @@ from,to,status
 /pages/{path:.*},/market,301
 /ysitemap.xml,/sitemap.xml,301
 /blog/stalnye-marok-stali,/blog/marki-stali-st3-09g2s-s245-rasshifrovka,301
+/blog/kak-vybrat-metall-dlya-mangala,/blog/krug-stalnoy-20-30-40-sortament-gost,301
 /blog/gost-na-metalloprokat-spisok,/blog/gosty-na-metalloprokat-polnyy-spisok-s-rasshifrovkoy,301
 /blog/kalkulyator-vesa-metalla-kak-schitat-bez-oshibok,/blog/ves-metalloprokata-tablica,301
