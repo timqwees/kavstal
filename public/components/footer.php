@@ -202,6 +202,8 @@ $phone_clean = '+' . ltrim(preg_replace('/[^0-9]/', '', $siteInfo['phone_clean']
   </div>
 </footer>
 
+<?php include_once __DIR__ . '/contact-widget.php'; ?>
+
 <!-- Callback Modal -->
 <div id="callbackModal"
   class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-sm">
