@@ -95,17 +95,10 @@
     <link rel="stylesheet" href="/public/assets/vendor/fontawesome/css/all.min.css">
   </noscript>
 
-  <!-- Critical hero CSS is inlined below; remaining Tailwind utilities are deferred. -->
-  <link rel="preload" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>" as="style"
-    onload="this.onload=null;this.rel='stylesheet'">
-  <noscript>
-    <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
-  </noscript>
+  <!-- Tailwind is render-blocking: deferring it made the whole page jump when it applied. -->
+  <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/tailwind.min.css') ?>">
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
-  <link rel="preload" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript>
-    <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>">
-  </noscript>
+  <link rel="stylesheet" href="<?= \Setting\route\function\Functions::assetVer('/public/assets/styles/main.css') ?>">
 
   <script src="<?= \Setting\route\function\Functions::assetVer('/public/assets/scripts/vendor/gsap.min.js') ?>" defer></script>
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/intl-tel-input@27.1.3/dist/css/intlTelInput.css" as="style"
