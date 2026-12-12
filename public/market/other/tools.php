@@ -28,16 +28,11 @@ $site = Setting\route\function\Functions::site();
         'browserRequirements' => 'Requires JavaScript',
         'inLanguage' => 'ru-RU',
         'isAccessibleForFree' => true,
-        'offers' => [
-            '@type' => 'Offer',
-            'price' => '0',
-            'priceCurrency' => 'RUB',
-        ],
         'publisher' => [
             '@type' => 'Organization',
             'name' => $site['company'],
             'url' => $site['baseUrl'],
-            'logo' => $site['baseUrl'] . '/public/assets/images/icons/favicon/favicon.svg',
+            'logo' => $site['baseUrl'] . '/public/assets/images/icons/logo/logo.webp',
         ],
     ];
     $weightHowTo = [

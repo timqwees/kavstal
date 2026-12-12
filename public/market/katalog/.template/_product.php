@@ -4,6 +4,46 @@ $productID = $name ?? basename(dirname(__FILE__));
 // =====================
 $product = Setting\route\function\Functions::showProduct($productID);
 $site = Setting\route\function\Functions::site();
+
+// Абсолютный URL без двойных слэшей: canonicalUrl в каталоге уже начинается с "/".
+$absUrl = static function (string $path) use ($site): string {
+    if (preg_match('#^https?://#i', $path)) {
+        return $path;
+    }
+    return rtrim((string) $site['baseUrl'], '/') . '/' . ltrim($path, '/');
+};
+
+// Обрезка meta-текста по границе слова, чтобы заголовок не рвался посередине («характер»).
+$trimMeta = static function (string $text, int $max): string {
+    $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+    if ($max < 4 || mb_strlen($text) <= $max) {
+        return $text;
+    }
+    $cut = mb_substr($text, 0, $max - 1);
+    $space = mb_strrpos($cut, ' ');
+    if ($space !== false && $space > (int) ($max * 0.55)) {
+        $cut = mb_substr($cut, 0, $space);
+    }
+    return rtrim($cut, " \t\n\r\0\x0B.,;:—-") . '…';
+};
+
+$productName = (string) ($product['name'] ?? $product['title'] ?? 'Товар');
+$productUnits = is_array($product['units'] ?? null) ? $product['units'] : [];
+$firstUnit = (string) (array_key_first($productUnits) ?? '');
+$firstPrice = is_numeric($productUnits[$firstUnit] ?? null) ? (float) $productUnits[$firstUnit] : 0.0;
+$inStock = !empty($product['in_stock']);
+$productSpecs = [];
+if (!empty($product['specs']) && is_array($product['specs'])) {
+    foreach ($product['specs'] as $specKey => $specVal) {
+        if (is_array($specVal) && isset($specVal['label'], $specVal['value'])) {
+            $productSpecs[(string) $specVal['label']] = (string) $specVal['value'];
+        } elseif (is_string($specVal) && $specVal !== '') {
+            $productSpecs[(string) $specKey] = $specVal;
+        }
+    }
+}
+$productCategory = (string) ($product['categories']['title'] ?? '');
+$productSubcategory = (string) ($product['categories']['subcategory_title'] ?? '');
 // 404 для неизвестного товара (Unknown / legacy Uknown) — до кэша, чтобы не отдавать закэшированный 200
 // Старые cloned URL X-2 / X-3 / X-4 / X-5 склеиваем одной 301 на канонический X.
 if (!empty($product['_not_found'])) {
@@ -60,9 +100,14 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
         $ogType = 'website';
         $ogImage = '/public/assets/images/bgpage/market.jpg';
     } else {
-        $defaultTitle = ($product['name'] ?? $product['title']) . ' купить в Москве — характеристики, ГОСТ | КАВ СТАЛЬ';
-        $defaultDescription = ($product['name'] ?? $product['title']) . ' — цена, характеристики, марка стали, ГОСТ. Уточняйте наличие и условия поставки у менеджера.';
-        $defaultKeywords = ($product['name'] ?? $product['title'] ?? 'Товар') . ', ' . ($product['title'] ?? '') . ', купить ' . ($product['categories']['title'] ?? 'металлопрокат') . ', ' . ($product['categories']['title'] ?? '') . ', металлопрокат москва, сортовой прокат, купить арматуру, доставка металлопроката';
+        // Короткий шаблон: название + ключевые запросы + бренд, без обрыва на полуслове.
+        $brandSuffix = ' | ' . ($site['company'] ?? 'КАВ СТАЛЬ');
+        $defaultTitle = $productName . ' — цена, ГОСТ' . $brandSuffix;
+        if (mb_strlen($defaultTitle) > 65) {
+            $defaultTitle = $productName . ' — цена, ГОСТ';
+        }
+        $defaultDescription = $productName . ' — цена, характеристики, наличие и доставка по Москве и МО. ГОСТ, резка в размер, сертификаты. Поставщик — ' . ($site['company'] ?? 'КАВ СТАЛЬ') . '.';
+        $defaultKeywords = $productName . ', ' . ($product['title'] ?? '') . ', купить ' . ($product['categories']['title'] ?? 'металлопрокат') . ', ' . ($product['categories']['title'] ?? '') . ', металлопрокат москва, сортовой прокат, купить арматуру, доставка металлопроката';
         $ogType = 'product';
         $ogImage = '/public/assets/images/bgpage/product.jpg';
     }
@@ -72,9 +117,9 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
     $ogImgSrc = (string) ($product['images'][0] ?? $ogImage);
     $ogImgAbs = preg_match('#^https?://#i', $ogImgSrc) ? $ogImgSrc : $site['baseUrl'] . $ogImgSrc;
     $org = \Setting\route\function\Functions::orgProfile();
-    // Жёсткий лимит snippet: title ≤65, description ≤170
-    $metaTitle = mb_strimwidth((string) ($product['seo']['metaTitle'] ?? $defaultTitle), 0, 65, '');
-    $metaDescription = mb_strimwidth((string) ($product['seo']['metaDescription'] ?? $defaultDescription), 0, 170, '');
+    // Жёсткий лимит snippet: title ≤65, description ≤170, обрезка по границе слова
+    $metaTitle = $trimMeta((string) ($product['seo']['metaTitle'] ?? $defaultTitle), 65);
+    $metaDescription = $trimMeta((string) ($product['seo']['metaDescription'] ?? $defaultDescription), 170);
     ?>
     <title><?= htmlspecialchars($metaTitle) ?></title>
     <meta name="description" content="<?= htmlspecialchars($metaDescription) ?>">
@@ -87,6 +132,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
     <meta property="og:type" content="<?= $ogType ?>">
     <meta property="og:url" content="<?= htmlspecialchars($canonicalAbs) ?>">
     <meta property="og:image" content="<?= htmlspecialchars($ogImgAbs) ?>">
+    <meta property="og:image:alt" content="<?= htmlspecialchars($productName) ?>">
     <meta property="og:image:width" content="800">
     <meta property="og:image:height" content="600">
     <meta property="og:site_name" content="<?= htmlspecialchars($site['company'] ?? 'КАВ СТАЛЬ') ?>">
@@ -97,6 +143,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
     <meta name="twitter:title" content="<?= htmlspecialchars($metaTitle) ?>">
     <meta name="twitter:description" content="<?= htmlspecialchars($metaDescription) ?>">
     <meta name="twitter:image" content="<?= htmlspecialchars($ogImgAbs) ?>">
+    <meta name="twitter:image:alt" content="<?= htmlspecialchars($productName) ?>">
 
     <!-- Additional SEO Meta Tags -->
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -130,83 +177,149 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
 
     <!-- Structured Data JSON-LD -->
     <script type="application/ld+json">
-        {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "@id": <?= json_encode($site['baseUrl'] . '#organization', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
-        "name": <?= json_encode($site['company'], JSON_UNESCAPED_UNICODE); ?>,
-        "url": <?= json_encode($site['baseUrl'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
-        "logo": <?= json_encode($site['logo'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>,
-        "description": "Металлопрокат и поставки по Москве и МО | КавСталь"
+        <?php
+        $orgSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            '@id' => $site['baseUrl'] . '#organization',
+            'name' => $site['company'],
+            'legalName' => $org['legalName'] ?? $site['company'],
+            'url' => $site['baseUrl'],
+            'logo' => (isset($org['logo']) && is_string($org['logo'])) ? $org['logo'] : $site['logo'],
+            'description' => 'Металлопрокат и поставки по Москве и МО | КавСталь',
+            'telephone' => $org['telephone'] ?? ($site['phone_clean'] ?? ''),
+            'email' => $org['email'] ?? ($site['email'] ?? ''),
+            'address' => $org['address'] ?? null,
+            'contactPoint' => [
+                '@type' => 'ContactPoint',
+                'contactType' => 'sales',
+                'telephone' => $org['telephone'] ?? ($site['phone_clean'] ?? ''),
+                'email' => $org['email'] ?? ($site['email'] ?? ''),
+                'areaServed' => 'RU',
+                'availableLanguage' => 'ru'
+            ],
+            'identifier' => [
+                ['@type' => 'PropertyValue', 'name' => 'ИНН', 'value' => '9719080724'],
+                ['@type' => 'PropertyValue', 'name' => 'ОГРН', 'value' => '1257700303838']
+            ]
+        ];
+        if (!empty($org['sameAs']) && is_array($org['sameAs'])) {
+            $orgSchema['sameAs'] = array_values($org['sameAs']);
         }
+        if (!empty($org['openingHours']) && is_array($org['openingHours'])) {
+            $dayMap = [
+                'Mo' => 'Monday', 'Tu' => 'Tuesday', 'We' => 'Wednesday', 'Th' => 'Thursday',
+                'Fr' => 'Friday', 'Sa' => 'Saturday', 'Su' => 'Sunday'
+            ];
+            $orgSchema['openingHoursSpecification'] = [];
+            foreach ($org['openingHours'] as $hours) {
+                [$days, $time] = array_pad(explode(' ', trim((string) $hours), 2), 2, '');
+                [$opens, $closes] = array_pad(explode('-', $time, 2), 2, '');
+                if ($days === '' || $opens === '' || $closes === '') {
+                    continue;
+                }
+                $dayList = [];
+                if (str_contains($days, '-')) {
+                    [$from, $to] = explode('-', $days, 2);
+                    $codes = array_keys($dayMap);
+                    $start = array_search($from, $codes, true);
+                    $end = array_search($to, $codes, true);
+                    if ($start !== false && $end !== false) {
+                        foreach ($codes as $i => $code) {
+                            if ($i >= $start && $i <= $end) {
+                                $dayList[] = $dayMap[$code];
+                            }
+                        }
+                    }
+                } elseif (isset($dayMap[$days])) {
+                    $dayList[] = $dayMap[$days];
+                }
+                if ($dayList) {
+                    $orgSchema['openingHoursSpecification'][] = [
+                        '@type' => 'OpeningHoursSpecification',
+                        'dayOfWeek' => $dayList,
+                        'opens' => $opens,
+                        'closes' => $closes
+                    ];
+                }
+            }
+        }
+        echo json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        ?>
     </script>
 
     <script type="application/ld+json">
     <?php
+    $categoryId = (string) ($product['categories']['id'] ?? '');
+    $parentId = (string) ($product['categories']['parent_id'] ?? '');
+
+    // Загружаем товары один раз для хлебных крошек и похожих товаров
+    $allProducts = Setting\route\function\Functions::getMarketProducts();
+
+    $parentCategory = null;
+    $subcategoryItem = null;
+    foreach ($allProducts as $p) {
+        if ($parentId !== '' && ($p['id'] ?? '') === $parentId) {
+            $parentCategory = $p;
+        }
+        if ($categoryId !== '' && ($p['id'] ?? '') === $categoryId && ($p['badge'] ?? '') === 'Подкатегория') {
+            $subcategoryItem = $p;
+        }
+    }
+
+    $crumbParentTitle = (string) ($parentCategory['title'] ?? $productCategory);
+    $crumbParentPath = (string) ($parentCategory['seo']['canonicalUrl'] ?? ('/market/katalog/' . $parentId));
+    $crumbSubTitle = '';
+    $crumbSubPath = '';
+    if ($subcategoryItem) {
+        $crumbSubTitle = (string) ($subcategoryItem['name'] ?? $subcategoryItem['title'] ?? $productSubcategory);
+        $crumbSubPath = (string) ($subcategoryItem['seo']['canonicalUrl'] ?? '');
+        if ($crumbSubPath === '') {
+            $shortCatId = ($parentId !== '' && str_starts_with($categoryId, $parentId . '-'))
+                ? substr($categoryId, strlen($parentId) + 1)
+                : $categoryId;
+            $crumbSubPath = '/market/katalog/' . $parentId . '/' . $shortCatId;
+        }
+    }
+
     $breadcrumbItems = [
         [
             '@type' => 'ListItem',
             'position' => 1,
             'name' => 'Главная',
-            'item' => $site['baseUrl'] . '/'
+            'item' => $absUrl('/')
         ],
         [
             '@type' => 'ListItem',
             'position' => 2,
             'name' => 'Каталог',
-            'item' => $site['baseUrl'] . '/market'
+            'item' => $absUrl('/market')
         ]
     ];
 
     $position = 3;
-    $categoryId = $product['categories']['id'] ?? null;
-    $parentId = $product['categories']['parent_id'] ?? null;
-
-    // Загружаем товары один раз для хлебных крошек и похожих товаров
-    $allProducts = Setting\route\function\Functions::getMarketProducts();
-
-    if ($parentId && $categoryId) {
-        $parentCategory = null;
-        foreach ($allProducts as $p) {
-            if ($p['id'] === $parentId) {
-                $parentCategory = $p;
-                break;
-            }
-        }
-
-        if ($parentCategory) {
-            $breadcrumbItems[] = [
-                '@type' => 'ListItem',
-                'position' => $position++,
-                'name' => $parentCategory['title'],
-                'item' => $site['baseUrl'] . '/' . ($parentCategory['seo']['canonicalUrl'] ?? '/market')
-            ];
-
-            $subcategory = null;
-            foreach ($allProducts as $p) {
-                if ($p['id'] === $categoryId && ($p['badge'] ?? '') === 'Подкатегория') {
-                    $subcategory = $p;
-                    break;
-                }
-            }
-
-            if ($subcategory) {
-                $shortCatId = ($parentCategory['id'] !== '' && str_starts_with($categoryId, $parentCategory['id'] . '-')) ? substr($categoryId, strlen($parentCategory['id']) + 1) : $categoryId;
-                $breadcrumbItems[] = [
-                    '@type' => 'ListItem',
-                    'position' => $position++,
-                    'name' => $subcategory['name'] ?? $subcategory['title'] ?? $categoryId,
-                    'item' => $site['baseUrl'] . '/market/katalog/' . $parentCategory['id'] . '/' . $shortCatId
-                ];
-            }
-        }
+    if ($crumbParentTitle !== '' && $crumbParentPath !== '') {
+        $breadcrumbItems[] = [
+            '@type' => 'ListItem',
+            'position' => $position++,
+            'name' => $crumbParentTitle,
+            'item' => $absUrl($crumbParentPath)
+        ];
+    }
+    if ($crumbSubTitle !== '' && $crumbSubPath !== '') {
+        $breadcrumbItems[] = [
+            '@type' => 'ListItem',
+            'position' => $position++,
+            'name' => $crumbSubTitle,
+            'item' => $absUrl($crumbSubPath)
+        ];
     }
 
     $breadcrumbItems[] = [
         '@type' => 'ListItem',
         'position' => $position,
-        'name' => $product['name'] ?? $product['title'],
-        'item' => $site['baseUrl'] . '/' . ($product['seo']['canonicalUrl'] ?? '')
+        'name' => $productName,
+        'item' => $canonicalAbs
     ];
 
     $breadcrumbList = [
@@ -230,14 +343,14 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
             $schema = [
                 '@context' => 'https://schema.org',
                 '@type' => 'CollectionPage',
-                '@id' => $site['baseUrl'] . ($product['seo']['canonicalUrl'] ?? '/') . '#collection',
-                'name' => $product['name'] ?? $product['title'],
+                '@id' => $absUrl((string) ($product['seo']['canonicalUrl'] ?? '/')) . '#collection',
+                'name' => $productName,
                 'description' => $product['description'] ?? '',
-                'url' => $site['baseUrl'] . ($product['seo']['canonicalUrl'] ?? '/'),
-                'image' => $product['images'][0] ?? $site['baseUrl'] . '/public/assets/images/bgpage/market.jpg',
+                'url' => $absUrl((string) ($product['seo']['canonicalUrl'] ?? '/')),
+                'image' => $product['images'][0] ?? $absUrl('/public/assets/images/bgpage/market.jpg'),
                 'mainEntity' => [
                     '@type' => 'ItemList',
-                    'name' => $product['name'] ?? $product['title'],
+                    'name' => $productName,
                     'description' => $product['description'] ?? '',
                     'numberOfItems' => 0,
                     'itemListElement' => []
@@ -246,31 +359,70 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                     '@type' => 'Organization',
                     'name' => $site['company'],
                     'url' => $site['baseUrl'],
-                    'logo' => $site['baseUrl'] . '/public/assets/images/icons/favicon/favicon.svg'
+                    'logo' => (isset($org['logo']) && is_string($org['logo'])) ? $org['logo'] : $absUrl('/public/assets/images/icons/favicon/favicon.svg')
                 ]
             ];
         } else {
+            $schemaImages = [];
+            foreach (($product['images'] ?? []) as $schemaImage) {
+                if (is_string($schemaImage) && $schemaImage !== '') {
+                    $schemaImages[] = $absUrl($schemaImage);
+                }
+            }
+            if (empty($schemaImages)) {
+                $schemaImages[] = $ogImgAbs;
+            }
+
+            $additionalProperties = [];
+            foreach ($productSpecs as $specLabel => $specValue) {
+                if ($specValue === '') {
+                    continue;
+                }
+                $additionalProperties[] = [
+                    '@type' => 'PropertyValue',
+                    'name' => $specLabel,
+                    'value' => $specValue
+                ];
+            }
+
+            $schemaCategory = trim($productCategory . ($productSubcategory !== '' ? ' / ' . $productSubcategory : ''));
+
             // Product schema for actual products
             $schema = [
                 '@context' => 'https://schema.org',
                 '@type' => 'Product',
                 '@id' => $canonicalAbs . '#product',
-                'name' => $product['name'] ?? $product['title'],
-                'description' => $product['description'] ?? '',
-                'image' => $ogImgAbs,
+                'name' => $productName,
+                'description' => trim((string) ($product['description'] ?? '')) !== '' ? $product['description'] : $productName,
+                'image' => $schemaImages,
                 'url' => $canonicalAbs,
-                'sku' => mb_strlen($product['id'] ?? $productID) > 50 ? md5($product['id'] ?? $productID) : ($product['id'] ?? $productID),
-                'mpn' => $product['id'] ?? $productID,
-                'brand' => [
-                    '@type' => 'Brand',
-                    'name' => $site['company']
-                ],
-                'offers' => [
+                'sku' => mb_strlen((string) ($product['id'] ?? $productID)) > 50 ? md5((string) ($product['id'] ?? $productID)) : (string) ($product['id'] ?? $productID),
+                'mpn' => (string) ($product['id'] ?? $productID),
+                'category' => $schemaCategory,
+                'additionalProperty' => $additionalProperties
+            ];
+
+            // Offer публикуем только при реальной цене (не 0 и не «по запросу»).
+            if ($firstPrice > 0 && $firstUnit !== '') {
+                $offerPrice = number_format($firstPrice, 0, '', '');
+                $schema['offers'] = [
                     '@type' => 'Offer',
                     'url' => $canonicalAbs,
-                    'price' => number_format($product['units'][array_key_first($product['units'])], 0, '', ''),
+                    'price' => $offerPrice,
                     'priceCurrency' => 'RUB',
-                    'availability' => $product['in_stock'] ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
+                    'priceSpecification' => [
+                        '@type' => 'UnitPriceSpecification',
+                        'price' => $offerPrice,
+                        'priceCurrency' => 'RUB',
+                        'unitText' => $firstUnit,
+                        'referenceQuantity' => [
+                            '@type' => 'QuantitativeValue',
+                            'value' => 1,
+                            'unitText' => $firstUnit
+                        ]
+                    ],
+                    'itemCondition' => 'https://schema.org/NewCondition',
+                    'availability' => $inStock ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
                     'seller' => [
                         '@type' => 'Organization',
                         '@id' => $site['baseUrl'] . '#organization',
@@ -278,9 +430,11 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                         'url' => $site['baseUrl'],
                         'telephone' => $org['telephone'],
                         'email' => $site['email'],
-                        'image' => $site['baseUrl'] . '/public/assets/images/icons/favicon/favicon.svg',
+                        'image' => (isset($org['logo']) && is_string($org['logo'])) ? $org['logo'] : $absUrl('/public/assets/images/icons/favicon/favicon.svg'),
                         'address' => $org['address']
                     ],
+                    // Сроки из реальных условий поставки; стоимость доставки не фиксируем —
+                    // она рассчитывается индивидуально, поэтому shippingRate не публикуем.
                     'shippingDetails' => [
                         '@type' => 'OfferShippingDetails',
                         'deliveryTime' => [
@@ -298,27 +452,13 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                                 'unitCode' => 'DAY'
                             ]
                         ],
-                        'shippingRate' => [
-                            '@type' => 'MonetaryAmount',
-                            'value' => '0',
-                            'currency' => 'RUB'
-                        ],
                         'shippingDestination' => [
                             '@type' => 'DefinedRegion',
                             'addressCountry' => 'RU'
                         ]
-                    ],
-                    'hasMerchantReturnPolicy' => [
-                        '@type' => 'MerchantReturnPolicy',
-                        'applicableCountry' => 'RU',
-                        'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
-                        'merchantReturnDays' => '14',
-                        'returnMethod' => 'https://schema.org/ReturnByMail',
-                        'returnFees' => 'https://schema.org/FreeReturn',
-                        'refundType' => 'https://schema.org/FullRefund'
                     ]
-                ]
-            ];
+                ];
+            }
         }
         echo json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         ?>
@@ -615,7 +755,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
         <nav class="flex items-center space-x-1.5 text-sm mb-6" aria-label="Breadcrumb" itemscope
             itemtype="https://schema.org/BreadcrumbList">
             <a href="/" class="inline-flex items-center text-zinc-500 hover:text-red-500 transition-colors"
-                itemprop="item" itemscope itemtype="https://schema.org/Thing" itemid="<?= $site['baseUrl'] ?>/">
+                itemprop="item" itemscope itemtype="https://schema.org/Thing" itemid="<?= htmlspecialchars($absUrl('/')) ?>">
                 <svg class="me-1.5 h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
                     <path
                         d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
@@ -637,35 +777,15 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
             </svg>
 
             <?php
-            $allProducts = Setting\route\function\Functions::getMarketProducts();
-            $parentTitle = 'Каталог';
-            $parentSlug = $katalog;
-            foreach ($allProducts as $p) {
-                if (($p['badge'] ?? '') === 'Категория' && ($p['id'] ?? '') === $katalog) {
-                    $parentTitle = $p['title'] ?? $katalog;
-                    break;
-                }
-            }
-
-            $subcategoryTitle = null;
-            $subcategorySlug = $subcategory ?? '';
-            if (!empty($subcategorySlug)) {
-                foreach ($allProducts as $p) {
-                    if (($p['badge'] ?? '') === 'Подкатегория') {
-                        $_pId = $p['categories']['id'] ?? '';
-                        $_pShort = ($katalog !== '' && str_starts_with($_pId, $katalog . '-')) ? substr($_pId, strlen($katalog) + 1) : $_pId;
-                        if ($_pId === $subcategorySlug || $_pShort === $subcategorySlug) {
-                            $subcategoryTitle = $p['name'] ?? $p['title'] ?? $subcategorySlug;
-                            break;
-                        }
-                    }
-                }
-            }
+            $parentTitle = $crumbParentTitle !== '' ? $crumbParentTitle : 'Каталог';
+            $parentPath = $crumbParentPath !== '' ? $crumbParentPath : ('/market/katalog/' . $katalog);
+            $subcategoryTitle = $crumbSubTitle;
+            $subcategoryPath = $crumbSubPath;
             ?>
-            <a href="/market/katalog/<?= htmlspecialchars($katalog) ?>"
+            <a href="<?= htmlspecialchars($parentPath) ?>"
                 class="text-zinc-500 hover:text-red-500 transition-colors" itemprop="item" itemscope
                 itemtype="https://schema.org/Thing"
-                itemid="<?= $site['baseUrl'] ?>/market/katalog/<?= htmlspecialchars($katalog) ?>">
+                itemid="<?= htmlspecialchars($absUrl($parentPath)) ?>">
                 <span itemprop="name"><?= htmlspecialchars($parentTitle) ?></span>
             </a>
             <meta itemprop="position" content="3">
@@ -673,11 +793,11 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" />
             </svg>
 
-            <?php if ($subcategoryTitle): ?>
-                    <a href="/market/katalog/<?= htmlspecialchars($katalog) ?>/<?= htmlspecialchars($subcategorySlug) ?>"
+            <?php if ($subcategoryTitle !== '' && $subcategoryPath !== ''): ?>
+                    <a href="<?= htmlspecialchars($subcategoryPath) ?>"
                         class="text-zinc-500 hover:text-red-500 transition-colors" itemprop="item" itemscope
                         itemtype="https://schema.org/Thing"
-                        itemid="<?= $site['baseUrl'] ?>/market/katalog/<?= htmlspecialchars($katalog) ?>/<?= htmlspecialchars($subcategorySlug) ?>">
+                        itemid="<?= htmlspecialchars($absUrl($subcategoryPath)) ?>">
                         <span itemprop="name"><?= htmlspecialchars($subcategoryTitle) ?></span>
                     </a>
                     <meta itemprop="position" content="4">
@@ -685,11 +805,11 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" />
                     </svg>
                     <span class="text-zinc-900 font-medium"
-                        itemprop="name"><?= htmlspecialchars($product['name'] ?? $product['title'] ?? 'Товар') ?></span>
+                        itemprop="name"><?= htmlspecialchars($productName) ?></span>
                     <meta itemprop="position" content="5">
             <?php else: ?>
                     <span class="text-zinc-900 font-medium"
-                        itemprop="name"><?= htmlspecialchars($product['name'] ?? $product['title'] ?? 'Товар') ?></span>
+                        itemprop="name"><?= htmlspecialchars($productName) ?></span>
                     <meta itemprop="position" content="4">
             <?php endif; ?>
         </nav>
@@ -711,18 +831,20 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                                 class="max-w-full max-h-full object-contain">
                         </div>
                     </div>
+                    <?php if (count($product['images'] ?? []) > 1): ?>
                     <div class="flex gap-2 overflow-x-auto pb-1" id="thumbnail-list">
                         <?php foreach ($product['images'] as $index => $image): ?>
                                 <button
                                     class="thumbnail-btn flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 <?= $index === 0 ? 'active border-red-500' : 'border-zinc-200' ?> hover:border-red-300 transition-colors"
                                     data-src="<?= htmlspecialchars($image) ?>"
-                                    data-alt="<?= htmlspecialchars($product['name'] ?? $product['title']) . ($index > 0 ? ' - фото ' . ($index + 1) : '') ?>">
+                                    data-alt="<?= htmlspecialchars($productName) . ($index > 0 ? ' - фото ' . ($index + 1) : '') ?>">
                                     <img src="<?= htmlspecialchars($image) ?>"
-                                        alt="<?= htmlspecialchars($product['name'] ?? $product['title']) ?>" width="80"
+                                        alt="<?= htmlspecialchars($productName) ?>" width="80"
                                         height="80" class="w-full h-full object-cover" loading="lazy">
                                 </button>
                         <?php endforeach; ?>
                     </div>
+                    <?php endif; ?>
                     <p class="text-xs text-zinc-400 text-center mt-3">Наведите курсор на изображение для увеличения</p>
                 </div>
 
@@ -751,79 +873,80 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
             <div class="lg:col-span-7 space-y-4">
 
                 <!-- Title + Actions -->
-                <div class="flex items-start justify-between gap-3">
-                    <h1 class="text-2xl lg:text-3xl font-bold text-zinc-900 leading-tight flex-1">
-                        <?= htmlspecialchars($product['name'] ?? $product['title']) ?>
-                    </h1>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" id="product-fav-btn"
-                            class="w-9 h-9 rounded-xl border border-zinc-200 flex items-center justify-center hover:border-red-300 hover:bg-red-50 transition-colors"
-                            data-pid="<?= htmlspecialchars($productID) ?>" title="В избранное">
-                            <svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path
-                                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                            </svg>
-                        </button>
-                        <button type="button" id="product-share-btn"
-                            class="w-9 h-9 rounded-xl border border-zinc-200 flex items-center justify-center hover:border-zinc-300 hover:bg-zinc-50 transition-colors"
-                            title="Поделиться">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="18" cy="5" r="3" />
-                                <circle cx="6" cy="12" r="3" />
-                                <circle cx="18" cy="19" r="3" />
-                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Stock + price hint -->
-                <div class="flex flex-wrap items-center gap-2 mb-3">
-                    <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium <?= !empty($product['in_stock']) ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' ?>">
-                        <?= !empty($product['in_stock']) ? 'В наличии' : 'Под заказ' ?>
-                    </span>
-                    <?php
-                    $firstUnitHint = array_key_first($product['units'] ?? []);
-                    $firstPriceHint = is_numeric($product['units'][$firstUnitHint] ?? null) ? (float) $product['units'][$firstUnitHint] : 0;
-                    ?>
-                    <?php if ($firstPriceHint > 0): ?>
-                        <span class="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium bg-zinc-50 border border-zinc-200 text-zinc-700">
-                            <?= number_format($firstPriceHint, 0, '', ' ') ?> ₽<?= $firstUnitHint ? ' / ' . htmlspecialchars((string) $firstUnitHint) : '' ?>
-                        </span>
-                    <?php endif; ?>
-                </div>
-
-                <!-- Cutting CTA -->
-                <div class="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <div class="font-semibold text-zinc-900">Нужна резка в размер?</div>
-                            <div class="text-sm text-zinc-500">Резка от 50 ₽/рез. Укажите размеры или пришлите чертёж.</div>
+                <div>
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <h1 class="text-2xl lg:text-3xl font-bold text-zinc-900 leading-tight">
+                                <?= htmlspecialchars($productName) ?>
+                            </h1>
+                            <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500">
+                                <span>Артикул: <span class="font-medium text-zinc-700"><?= htmlspecialchars((string) ($product['id'] ?? $productID)) ?></span></span>
+                                <?php if ($productCategory !== ''): ?>
+                                    <span class="text-zinc-300">·</span>
+                                    <a href="<?= htmlspecialchars($parentPath) ?>" class="hover:text-red-500 transition-colors"><?= htmlspecialchars($productCategory) ?></a>
+                                <?php endif; ?>
+                                <?php if ($productSubcategory !== ''): ?>
+                                    <span class="text-zinc-300">·</span>
+                                    <a href="<?= htmlspecialchars($subcategoryPath) ?>" class="hover:text-red-500 transition-colors"><?= htmlspecialchars($productSubcategory) ?></a>
+                                <?php endif; ?>
+                            </div>
                         </div>
-                        <a href="/services#cutting" class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-red-500 text-white font-semibold hover:bg-red-600 transition-colors shrink-0">Заказать резку</a>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" id="product-fav-btn"
+                                class="w-9 h-9 rounded-xl border border-zinc-200 flex items-center justify-center hover:border-red-300 hover:bg-red-50 transition-colors"
+                                data-pid="<?= htmlspecialchars($productID) ?>" title="В избранное">
+                                <svg width="16" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                                </svg>
+                            </button>
+                            <button type="button" id="product-share-btn"
+                                class="w-9 h-9 rounded-xl border border-zinc-200 flex items-center justify-center hover:border-zinc-300 hover:bg-zinc-50 transition-colors"
+                                title="Поделиться">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="18" cy="5" r="3" />
+                                    <circle cx="6" cy="12" r="3" />
+                                    <circle cx="18" cy="19" r="3" />
+                                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-medium <?= $inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' ?>">
+                            <span class="w-1.5 h-1.5 rounded-full <?= $inStock ? 'bg-emerald-500' : 'bg-amber-500' ?>"></span>
+                            <?= $inStock ? 'В наличии на складе в Москве' : 'Под заказ' ?>
+                        </span>
+                        <?php if (($productSpecs['ГОСТ'] ?? '') !== ''): ?>
+                            <span class="inline-flex items-center px-3 py-1 rounded-lg text-zinc-600 bg-zinc-50 border border-zinc-200">
+                                <?= htmlspecialchars($productSpecs['ГОСТ']) ?>
+                            </span>
+                        <?php endif; ?>
+                        <span class="inline-flex items-center px-3 py-1 rounded-lg text-zinc-500 bg-zinc-50 border border-zinc-200">
+                            Отгрузка 0–1 рабочий день
+                        </span>
                     </div>
                 </div>
 
                 <!-- Price + Cart Card -->
                 <div class="bg-white rounded-2xl border border-zinc-200 p-5 lg:p-6 shadow-sm">
-                    <?php
-                    $firstUnit = array_key_first($product['units'] ?? []);
-                    $firstPrice = is_numeric($product['units'][$firstUnit] ?? null) ? (float) $product['units'][$firstUnit] : 0;
-                    ?>
-                    <div class="flex flex-col lg:flex-row justify-between gap-4">
-                        <div class="min-w-0 lg:translate-y-1/3">
-                            <div class="flex flex-wrap items-baseline gap-2">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Цена за 1 <?= htmlspecialchars($firstUnit) ?><?= $firstUnit !== '' ? '' : ' единицу' ?></div>
+                            <div class="flex flex-wrap items-baseline gap-2 mt-1">
                                 <span class="text-3xl lg:text-4xl font-bold text-zinc-900" id="current-price">
                                     <?= $firstPrice > 0 ? number_format($firstPrice, 0, '', ' ') : 'Цена по запросу' ?>
                                 </span>
                                 <span class="text-lg text-zinc-500"
-                                    id="current-unit"><?= $firstPrice > 0 ? '₽ / ' . $firstUnit : '' ?></span>
+                                    id="current-unit"><?= $firstPrice > 0 ? '₽ / ' . htmlspecialchars($firstUnit) : '' ?></span>
                             </div>
+                            <div class="text-xs text-zinc-500 mt-1">С НДС 22% · доставка рассчитывается отдельно</div>
                             <div class="flex flex-wrap gap-2 mt-2 text-sm" id="alternative-prices">
-                                <?php foreach (($product['units'] ?? []) as $unit => $price):
+                                <?php foreach ($productUnits as $unit => $price):
                                     if ($unit !== $firstUnit && is_numeric($price)): ?>
                                                 <span
                                                     class="bg-zinc-50 px-3 py-1 rounded-lg border border-zinc-200 hover:border-red-200 hover:bg-red-50 transition-colors">
@@ -833,7 +956,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                                         <?php endif; endforeach; ?>
                             </div>
                         </div>
-                        <div class="flex items-center gap-4 shrink-0">
+                        <div class="flex items-end gap-3 shrink-0">
                             <div>
                                 <div class="flex items-center gap-1.5 mb-1">
                                     <span class="text-xs font-medium text-zinc-500">Количество</span>
@@ -857,7 +980,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                                         aria-label="Уменьшить количество">−</button>
                                     <input type="number" id="cart-qty-input" value="1" min="1" aria-label="Количество"
                                         inputmode="numeric"
-                                        class="w-24 h-10 text-center border-x border-zinc-200 text-sm font-medium focus:outline-none"
+                                        class="w-20 h-10 text-center border-x border-zinc-200 text-sm font-medium focus:outline-none"
                                         data-product-id="<?= htmlspecialchars($productID) ?>">
                                     <button type="button"
                                         class="cart-qty-btn cart-qty-plus w-10 h-10 flex items-center justify-center text-zinc-500 hover:text-red-500 hover:bg-red-50 transition text-lg"
@@ -869,8 +992,8 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                                 <label for="cart-unit-select"
                                     class="block text-xs font-medium text-zinc-500 mb-1">Единица</label>
                                 <select id="cart-unit-select"
-                                    class="w-full h-10 px-3 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white min-w-[100px]">
-                                    <?php foreach ($product['units'] as $unit => $price): ?>
+                                    class="w-full h-10 px-3 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white min-w-[110px]">
+                                    <?php foreach ($productUnits as $unit => $price): ?>
                                             <option value="<?= htmlspecialchars($unit) ?>" data-price="<?= (float) $price ?>">
                                                 <?= htmlspecialchars($unit) ?> —
                                                 <?= number_format((float) $price, 0, '', ' ') ?>
@@ -885,7 +1008,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                     <div class="mt-5 pt-4 border-t border-zinc-100">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <button type="button" id="add-to-cart-btn" data-goal="add_to_cart"
-                                class="w-full bg-red-500 text-white py-3 px-6 rounded-xl hover:bg-red-500 transition-all font-medium shadow-sm flex items-center justify-center gap-2">
+                                class="w-full bg-red-500 text-white py-3 px-6 rounded-xl hover:bg-red-600 transition-all font-medium shadow-sm flex items-center justify-center gap-2">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="9" cy="21" r="1" />
@@ -907,30 +1030,45 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                         <div id="cart-feedback" class="hidden text-sm font-medium mt-2"></div>
                     </div>
 
-                    <div class="mt-4 flex flex-wrap gap-2">
-                        <span
-                            class="trust-badge inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100"><i
-                                class="fas fa-file-invoice text-blue-500"></i> Сертификаты</span>
+                    <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-500">
+                        <span class="inline-flex items-center gap-1.5"><i class="fas fa-file-invoice text-emerald-500"></i> Сертификат ГОСТ и паспорт партии</span>
+                        <span class="inline-flex items-center gap-1.5"><i class="fas fa-receipt text-emerald-500"></i> Счёт и закрывающие документы</span>
+                    </div>
+                </div>
+
+                <!-- Benefits -->
+                <div class="grid grid-cols-2 gap-2 sm:gap-3">
+                    <div class="bg-white border border-zinc-200 rounded-xl p-3">
+                        <div class="text-xs font-semibold text-zinc-900">Сертификаты ГОСТ</div>
+                        <div class="text-[11px] text-zinc-500 mt-0.5 leading-snug">Сертификат качества и паспорт на партию</div>
+                    </div>
+                    <div class="bg-white border border-zinc-200 rounded-xl p-3">
+                        <div class="text-xs font-semibold text-zinc-900">Резка в размер</div>
+                        <div class="text-[11px] text-zinc-500 mt-0.5 leading-snug">От 50 ₽/рез, по вашей разметке</div>
+                    </div>
+                    <div class="bg-white border border-zinc-200 rounded-xl p-3">
+                        <div class="text-xs font-semibold text-zinc-900">Доставка и самовывоз</div>
+                        <div class="text-[11px] text-zinc-500 mt-0.5 leading-snug">Москва, МО и регионы России</div>
+                    </div>
+                    <div class="bg-white border border-zinc-200 rounded-xl p-3">
+                        <div class="text-xs font-semibold text-zinc-900">Весовой контроль</div>
+                        <div class="text-[11px] text-zinc-500 mt-0.5 leading-snug">Тройная проверка перед отгрузкой</div>
                     </div>
                 </div>
 
                 <!-- Key Specs -->
-                <?php if (!empty($product['specs']) && is_array($product['specs'])): ?>
+                <?php if (!empty($productSpecs)): ?>
                         <div class="bg-white rounded-2xl border border-zinc-200 p-5">
-                            <h3 class="text-xs font-semibold text-zinc-500 mb-3 uppercase tracking-wider">Характеристики</h3>
+                            <h2 class="text-xs font-semibold text-zinc-500 mb-3 uppercase tracking-wider">Характеристики</h2>
                             <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
                                 <?php $specCount = 0;
-                                $specEntries = [];
-                                foreach ($product['specs'] as $key => $val) {
-                                    if (is_array($val) && isset($val['label'], $val['value'])) {
-                                        $specEntries[$val['label']] = $val['value'];
-                                    } elseif (is_string($val) && $val !== '') {
-                                        $specEntries[$key] = $val;
+                                foreach ($productSpecs as $label => $value):
+                                    if ($value === '') {
+                                        continue;
                                     }
-                                }
-                                foreach ($specEntries as $label => $value):
-                                    if ($specCount >= 8)
+                                    if ($specCount >= 8) {
                                         break;
+                                    }
                                     $specCount++; ?>
                                         <div class="flex justify-between py-2 border-b border-zinc-50">
                                             <span class="text-zinc-500"><?= htmlspecialchars($label) ?></span>
@@ -939,30 +1077,53 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                                         </div>
                                 <?php endforeach; ?>
                             </div>
-                            <?php if (count($specEntries) > 8): ?>
+                            <?php if (count($productSpecs) > 8): ?>
                                     <button onclick="document.querySelector('[data-section=specs]').scrollIntoView({behavior:'smooth'})"
-                                        class="mt-3 text-sm text-red-500 hover:text-red-500 font-medium">
+                                        class="mt-3 text-sm text-red-500 hover:text-red-600 font-medium">
                                         Все характеристики <i class="fas fa-arrow-right ml-1"></i>
                                     </button>
                             <?php endif; ?>
                         </div>
                 <?php endif; ?>
 
+                <!-- Short description -->
+                <?php if (trim((string) ($product['description'] ?? '')) !== ''): ?>
+                    <div class="bg-white rounded-2xl border border-zinc-200 p-5">
+                        <h2 class="text-xs font-semibold text-zinc-500 mb-2 uppercase tracking-wider">Описание</h2>
+                        <p class="text-sm text-zinc-600 leading-relaxed"><?= nl2br(htmlspecialchars((string) $product['description'])) ?></p>
+                        <button type="button" onclick="document.querySelector('[data-tab=tab-desc]').click()"
+                            class="mt-3 text-sm text-red-500 hover:text-red-600 font-medium">Подробнее о товаре</button>
+                    </div>
+                <?php endif; ?>
+
                 <!-- Delivery + Contact -->
-                <div class="space-y-3">
-                    <div class="bg-red-50 border border-red-100 rounded-2xl p-4 text-sm">
-                        <div class="flex items-start gap-3">
-                            <svg class="w-5 h-5 text-red-500 mt-0.5 shrink-0" fill="none" stroke="currentColor"
-                                stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="1" y="3" width="15" height="13" />
-                                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-                                <circle cx="5.5" cy="18.5" r="2.5" />
-                                <circle cx="18.5" cy="18.5" r="2.5" />
-                            </svg>
-                            <div>
-                                <p class="font-medium text-red-900">Доставка по Москве и всей России</p>
-                                <p class="text-red-500">Сроки и стоимость доставки рассчитываются индивидуально.</p>
+                <div class="bg-white border border-zinc-200 rounded-2xl p-5 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <div class="flex items-center gap-2 font-semibold text-zinc-900">
+                                <svg class="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                                Доставка по Москве и МО
                             </div>
+                            <p class="text-zinc-600 mt-1.5">Отгрузка со склада — 0–1 рабочий день, доставка — до 3 дней. Стоимость рассчитывается по адресу и весу груза.</p>
+                            <a href="/delivery" class="inline-block mt-1.5 text-red-500 hover:text-red-600 font-medium">Условия доставки</a>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 font-semibold text-zinc-900">
+                                <svg class="w-4 h-4 text-red-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+                                Самовывоз со склада
+                            </div>
+                            <p class="text-zinc-600 mt-1.5"><?= htmlspecialchars((string) ($site['address'] ?? 'г. Москва, пл. Семёновская, д. 7, к. 17, пом. 2/2')) ?></p>
+                            <p class="text-zinc-500 mt-1"><?= htmlspecialchars((string) ($site['workingHours'] ?? 'Пн-Пт: 9:00-18:00, Сб: 9:00-15:00')) ?></p>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-zinc-100 pt-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="font-semibold text-zinc-900 text-sm">Нужна резка в размер?</div>
+                                <div class="text-sm text-zinc-500">Резка от 50 ₽/рез. Укажите размеры или пришлите чертёж.</div>
+                            </div>
+                            <a href="/services#cutting" class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-red-500 text-white font-semibold hover:bg-red-600 transition-colors shrink-0 text-sm">Заказать резку</a>
                         </div>
                     </div>
 
@@ -971,14 +1132,26 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                             class="flex items-center justify-center gap-2 border border-zinc-200 text-zinc-700 py-3 px-4 rounded-xl hover:bg-zinc-50 transition font-medium text-sm">
                             <i class="fas fa-phone-alt text-red-500"></i> Заказать по звонку
                         </a>
-                        <a href="mailto:<?= htmlspecialchars($site['email']) ?>?subject=Запрос: <?= rawurlencode($product['name'] ?? $product['title'] ?? 'Товар') ?>&body=Здравствуйте!%0A%0AМеня интересует: <?= rawurlencode($product['name'] ?? $product['title'] ?? 'Товар') ?>%0A%0AСсылка: <?= rawurlencode($site['baseUrl'] . ($product['seo']['canonicalUrl'] ?? '/')) ?>%0A%0A---%0AПожалуйста, свяжитесь со мной для уточнения деталей."
-                            class="flex items-center justify-center gap-2 border border-zinc-200 text-zinc-700 py-3 px-4 rounded-xl hover:bg-zinc-50 transition font-medium text-sm">
-                            <i class="fas fa-envelope text-red-500"></i> Отправить запрос
-                        </a>
-                        <a href="https://t.me/kavstal_bot" target="_blank"
+                        <button type="button"
+                            onclick="event.preventDefault();document.getElementById('specOverlay').classList.add('show');document.getElementById('specModal').classList.add('show');"
+                            class="flex items-center justify-center gap-2 border border-zinc-200 text-zinc-700 py-3 px-4 rounded-xl hover:bg-zinc-50 transition font-medium text-sm cursor-pointer">
+                            <i class="fas fa-envelope text-red-500"></i> Загрузить спецификацию
+                        </button>
+                        <a href="https://t.me/kavstal_bot" target="_blank" rel="noopener"
                             class="flex items-center justify-center gap-2 bg-sky-500 text-white py-3 px-4 rounded-xl hover:bg-sky-600 transition font-medium text-sm">
                             <i class="fab fa-telegram-plane"></i> Telegram
                         </a>
+                    </div>
+
+                    <div class="rounded-xl bg-zinc-50 border border-zinc-100 p-4">
+                        <div class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-emerald-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                            <div>
+                                <div class="font-semibold text-zinc-900 text-sm">Проверено отделом металлопроката КАВ СТАЛЬ</div>
+                                <p class="mt-1 text-sm text-zinc-600">Карточка составлена по данным поставщика: ГОСТ, марка, размер и единица измерения. Цену, наличие и сроки подтверждает менеджер при оформлении заявки.</p>
+                                <p class="mt-2 text-xs text-zinc-500">ООО «КАВ Сталь» · ИНН 9719080724 · ОГРН 1257700303838 · <a href="/about" class="text-red-500 hover:underline">О компании</a> · <a href="/guarantees" class="text-red-500 hover:underline">Гарантии и документы</a></p>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -1001,14 +1174,28 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                         <button
                             class="tab-btn px-6 lg:px-8 py-4 text-sm font-medium whitespace-nowrap transition-colors text-zinc-500 hover:text-zinc-700"
                             data-tab="tab-delivery" role="tab" aria-selected="false">Доставка и оплата</button>
+                        <button
+                            class="tab-btn px-6 lg:px-8 py-4 text-sm font-medium whitespace-nowrap transition-colors text-zinc-500 hover:text-zinc-700"
+                            data-tab="tab-guarantees" role="tab" aria-selected="false">Гарантии и документы</button>
                     </div>
                 </div>
 
                 <!-- Tab: Описание -->
                 <div id="tab-desc" class="tab-content px-6 lg:px-8 py-6 lg:py-8" role="tabpanel">
                     <?php if (!empty($product['description'])): ?>
-                            <div class="text-zinc-600 leading-relaxed text-sm lg:text-base max-w-3xl">
+                            <div class="text-zinc-600 leading-relaxed text-sm lg:text-base max-w-3xl space-y-3">
                                 <p><?= nl2br(htmlspecialchars($product['description'])) ?></p>
+                                <p>Поставка со склада в Москве: резка в размер, сертификат качества ГОСТ и паспорт на партию, доставка по Москве и Московской области, самовывоз. Точные цену, наличие и сроки подтверждает менеджер при оформлении заявки.</p>
+                                <?php if (!empty($productSpecs)): ?>
+                                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm text-zinc-600">
+                                        <?php foreach ($productSpecs as $specLabel => $specValue): ?>
+                                            <?php if ($specValue !== ''): ?>
+                                                <li><span class="text-zinc-400"><?= htmlspecialchars($specLabel) ?>:</span> <span class="font-medium text-zinc-700"><?= htmlspecialchars($specValue) ?></span></li>
+                                            <?php endif; ?>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                <?php endif; ?>
+                                <p class="text-xs text-zinc-500">Материал подготовлен отделом металлопроката КАВ СТАЛЬ. Источник характеристик — карточка поставщика и указанный ГОСТ.</p>
                             </div>
                     <?php else: ?>
                             <p class="text-sm text-zinc-400">Описание не указано</p>
@@ -1132,11 +1319,34 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                         </div>
                     </div>
                 </div>
+
+                <!-- Tab: Гарантии и документы -->
+                <div id="tab-guarantees" class="tab-content px-6 lg:px-8 py-6 lg:py-8 hidden" role="tabpanel">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-semibold text-zinc-900 mb-3">Документы на поставку</h3>
+                            <ul class="space-y-2 text-sm text-zinc-600">
+                                <li class="flex items-start gap-2"><i class="fas fa-check text-emerald-500 mt-0.5"></i> Сертификат качества ГОСТ и паспорт на партию</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check text-emerald-500 mt-0.5"></i> Счёт, спецификация и договор поставки</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check text-emerald-500 mt-0.5"></i> Закрывающие документы по факту отгрузки</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check text-emerald-500 mt-0.5"></i> Работа с юридическими и физическими лицами</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-zinc-900 mb-3">Контроль качества</h3>
+                            <ul class="space-y-2 text-sm text-zinc-600">
+                                <li class="flex items-start gap-2"><i class="fas fa-check text-emerald-500 mt-0.5"></i> Входной контроль и проверка заявленных параметров</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check text-emerald-500 mt-0.5"></i> Тройной весовой контроль перед отгрузкой</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check text-emerald-500 mt-0.5"></i> Фото и видео груза перед выездом — по запросу</li>
+                                <li class="flex items-start gap-2"><i class="fas fa-check text-emerald-500 mt-0.5"></i> Возврат в течение 14 дней при сохранении товарного вида</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-6 bg-zinc-50 border border-zinc-100 rounded-xl p-4 text-sm text-zinc-600">
+                        <p>Гарантия распространяется на соответствие продукции заявленным характеристикам и ГОСТ. Подробные условия — на странице <a href="/guarantees" class="text-red-500 hover:underline">«Гарантии и документы»</a>.</p>
+                    </div>
+                </div>
             </div>
-
-        </div>
-
-        <!-- Similar Products -->
         <?php
         $originalProduct = $product; // FAQ и остальные блоки ниже должны видеть текущий товар, а не последний похожий
         $similarProducts = [];
@@ -1188,6 +1398,63 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                 </div>
         <?php endif; ?>
         <?php $product = $originalProduct; ?>
+
+        <?php
+        // Тематические статьи блога — реальные материалы КАВ СТАЛЬ, без выдуманных текстов.
+        $relatedArticles = [];
+        $articleHaystack = mb_strtolower($productCategory . ' ' . $productSubcategory . ' ' . $productName);
+        $articleMap = [
+            'уголок' => [
+                ['ugolok-50kh50-75kh75-100kh100-ves-gde-primenyayut', 'Уголок 50×50, 75×75, 100×100 — вес и применение'],
+                ['ugolok-dlya-karkasa-50-ili-75', 'Уголок для каркаса — 50 или 75']
+            ],
+            'арматур' => [
+                ['armatura-vidy-gost-kak-vybrat', 'Арматура: виды, ГОСТ и как выбрать'],
+                ['skolko-vesit-1m-armatury-12-14-16-tablitsa', 'Сколько весит 1 м арматуры 12, 14, 16']
+            ],
+            'труб' => [
+                ['tablitsa-vesa-trub-kruglykh-i-profilnykh-skachat', 'Таблица веса труб — круглых и профильных'],
+                ['chem-rezat-trubu-rovno-rezka-na-kav-stal-v-razmer', 'Чем резать трубу ровно — резка в размер']
+            ],
+            'лист' => [
+                ['list-g-k-vs-kh-k-vs-otsinkovannyy-otlichiya-i-tseny', 'Лист г/к, х/к и оцинкованный — отличия'],
+                ['ves-lista-formula-onlayn-kalkulyator', 'Вес листа: формула и онлайн-калькулятор']
+            ],
+            'швеллер' => [
+                ['shveller-10p-12p-16p-razmery-gost-8240-tsena', 'Швеллер 10П, 12П, 16П — размеры, ГОСТ, цена']
+            ],
+            'балк' => [
+                ['balka-dvutavrovaya-16-20-30-nesushchaya-sposobnost-ves', 'Балка двутавровая 16, 20, 30 — вес и нагрузка']
+            ],
+            'круг' => [
+                ['krug-stalnoy-20-30-40-sortament-gost', 'Круг стальной 20, 30, 40 — сортамент, ГОСТ']
+            ]
+        ];
+        foreach ($articleMap as $needle => $articles) {
+            if (str_contains($articleHaystack, $needle)) {
+                $relatedArticles = $articles;
+                break;
+            }
+        }
+        if (empty($relatedArticles)) {
+            $relatedArticles = [
+                ['gosty-na-metalloprokat-polnyy-spisok-s-rasshifrovkoy', 'ГОСТы на металлопрокат — полный список'],
+                ['ves-metalloprokata-tablica', 'Вес металлопроката — таблица и калькулятор']
+            ];
+        }
+        ?>
+        <div class="bg-white rounded-2xl border border-zinc-200 p-5 lg:p-6 shadow-sm mt-6">
+            <h2 class="text-lg font-bold text-zinc-900 mb-4">Полезные статьи</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <?php foreach ($relatedArticles as [$articleSlug, $articleTitle]): ?>
+                    <a href="/blog/<?= htmlspecialchars($articleSlug) ?>"
+                        class="group flex items-start justify-between gap-3 rounded-xl border border-zinc-200 px-4 py-3 hover:border-red-200 hover:bg-red-50/40 transition-colors">
+                        <span class="text-sm font-medium text-zinc-700 group-hover:text-red-600"><?= htmlspecialchars($articleTitle) ?></span>
+                        <i class="fas fa-arrow-right text-xs text-zinc-300 group-hover:text-red-500 mt-1"></i>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
 
         </div>
 
@@ -1265,6 +1532,10 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                         'Доставка осуществляется по Москве и Московской области. Срок отгрузки — от 0 до 1 рабочего дня, срок транспортировки — до 3 дней. Подробности на странице доставки.',
                     'Какая форма оплаты доступна при заказе?' =>
                         'Оплата производится по безналичному расчёту для юридических и физических лиц. Возможна оплата по счёту с НДС. Детали уточняйте у менеджера.',
+                    'Выдаёте ли сертификаты и закрывающие документы?' =>
+                        'Да. На партию предоставляем сертификат качества ГОСТ и паспорт, оформляем счёт, спецификацию, договор поставки и закрывающие документы по факту отгрузки.',
+                    'Можно ли забрать металлопрокат со склада самостоятельно?' =>
+                        'Да, самовывоз доступен со склада по адресу: г. Москва, пл. Семёновская, д. 7, к. 17, пом. 2/2. График: Пн–Пт 9:00–18:00, Сб 9:00–15:00.',
                     'Есть ли гарантия на металлопрокат?' =>
                         'На всю продукцию предоставляется гарантия соответствия заявленным характеристикам и ГОСТ. Условия возврата — в течение 14 дней при сохранении товарного вида.'
                 ];
@@ -1285,8 +1556,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
         {
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            "mainEntity": [
-                <?php
+            "mainEntity": <?php
                 $faqJson = [];
                 foreach ($faqItems as $q => $a) {
                     $faqJson[] = [
@@ -1296,8 +1566,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                     ];
                 }
                 echo json_encode($faqJson, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-                ?>
-            ]
+            ?>
         }
         </script>
     </main>
