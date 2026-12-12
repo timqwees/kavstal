@@ -2259,7 +2259,7 @@
           </div>
           <!-- Media area (image or video) -->
           <div id="storySlide" class="absolute inset-0">
-            <img id="storyImage" src="" alt="История КАВ СТАЛЬ" class="absolute inset-0 w-full h-full object-cover">
+            <img id="storyImage" alt="История КАВ СТАЛЬ" class="absolute inset-0 w-full h-full object-cover" decoding="async">
             <video id="storyVideo" preload="none" playsinline loop
               class="absolute inset-0 w-full h-full object-cover hidden"></video>
           </div>
