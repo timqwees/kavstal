@@ -17,11 +17,12 @@ $catalogSubcategories = $tree['subcategories'];
   .top-0 { top: 0; }
   .z-50 { z-index: 50; }
   .bg-white { background-color: #fff; }
-  .kav-market-header-spacer { height: 84px; }
-  @media (min-width: 1024px) { .kav-market-header-spacer { height: 180px; } }
+  .kav-market-header-spacer { height: 122px; }
+  @media (min-width: 1024px) { .kav-market-header-spacer { height: 224px; } }
 </style>
 <!-- Fixed header wrapper -->
 <div id="kav-fixed-header" class="fixed inset-x-0 top-0 z-50 bg-white">
+<?php include __DIR__ . '/top-banner.php'; ?>
 
 <!-- Top Bar -->
 <div class="hidden lg:block bg-white border-b border-gray-200 text-xs text-gray-500">
