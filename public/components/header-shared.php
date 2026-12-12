@@ -424,7 +424,7 @@ $catalogSubcategories = $tree['subcategories'];
       white-space: nowrap;
     }
   </style>
-  <div class="market-alert marquee3k" role="region" aria-label="Уведомление о волатильности рынка" data-speed="0.55">
+  <div class="market-alert marquee3k" role="status" data-speed="0.55">
     <div class="market-alert-track">
       <span>Цены и сроки поставки металлопроката могут меняться — актуальную информацию уточняйте у менеджера</span>
     </div>
