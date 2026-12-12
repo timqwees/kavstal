@@ -109,13 +109,31 @@ function estimateReadTime(string $content): int {
             'url' => $url,
         ];
         $blogListingItems[] = $listingItem;
+        $img = (string) ($a['image'] ?? '');
+        $imgAbs = $img !== '' && str_starts_with($img, 'http') ? $img : $site['baseUrl'] . ($img !== '' ? $img : '/public/assets/images/bgpage/product.jpg');
         $blogPosts[] = [
             '@type' => 'BlogPosting',
             'headline' => $a['title'] ?? '',
             'url' => $url,
+            'image' => $imgAbs,
             'datePublished' => $a['created_at'] ?? '',
             'dateModified' => $a['updated_at'] ?? ($a['created_at'] ?? ''),
             'description' => $a['metaDescription'] ?? ($a['excerpt'] ?? ''),
+            'author' => [
+                '@type' => 'Organization',
+                'name' => $site['company'],
+                'url' => $site['baseUrl'],
+            ],
+            'publisher' => [
+                '@type' => 'Organization',
+                '@id' => $site['baseUrl'] . '#organization',
+                'name' => $site['company'],
+                'url' => $site['baseUrl'],
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    'url' => $site['baseUrl'] . '/public/assets/images/icons/favicon/favicon.svg',
+                ],
+            ],
         ];
     }
     $blogListingLd = [

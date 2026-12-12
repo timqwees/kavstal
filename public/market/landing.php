@@ -13,7 +13,7 @@ $matchRegex = $landing['match'] ?? '';
 $relatedArticles = $landing['articles'] ?? [];
 $priceUnitPreference = $landing['priceUnit'] ?? '';
 
-$allProducts = Setting\route\function\Functions::listProducts();
+$allProducts = Setting\route\function\Functions::getMarketProducts();
 $landingProducts = [];
 foreach ($allProducts as $p) {
     if (($p['badge'] ?? '') === 'Категория' || ($p['badge'] ?? '') === 'Подкатегория') continue;

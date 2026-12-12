@@ -819,7 +819,7 @@ class Functions
             return self::$_marketProductsCache;
         }
 
-        $cached = self::cacheGet('market_products_v6', self::$_cacheTtl);
+        $cached = self::cacheGet('market_products_v7', self::$_cacheTtl);
         if ($cached !== null) {
             self::$_marketProductsCache = $cached;
             return $cached;
@@ -846,16 +846,13 @@ class Functions
                 'in_stock' => $item['in_stock'] ?? false,
                 'seo' => [
                     'canonicalUrl' => $item['seo']['canonicalUrl'] ?? '',
-                    'metaTitle' => $item['seo']['metaTitle'] ?? '',
-                    'metaDescription' => $item['seo']['metaDescription'] ?? '',
-                    'keywords' => $item['seo']['keywords'] ?? [],
                 ],
                 '_table' => $item['_table'] ?? null,
                 'keywords' => !empty($keywords) ? implode(' ', $keywords) : '',
             ];
         }
 
-        self::cacheSet('market_products_v6', $light);
+        self::cacheSet('market_products_v7', $light);
         self::$_marketProductsCache = $light;
         return $light;
     }

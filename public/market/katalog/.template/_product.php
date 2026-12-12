@@ -275,6 +275,7 @@ $errorMessage = $notification['type'] === 'error' ? $notification['message'] : '
                         '@type' => 'Organization',
                         '@id' => $site['baseUrl'] . '#organization',
                         'name' => $site['company'],
+                        'url' => $site['baseUrl'],
                         'telephone' => $org['telephone'],
                         'email' => $site['email'],
                         'image' => $site['baseUrl'] . '/public/assets/images/icons/favicon/favicon.svg',

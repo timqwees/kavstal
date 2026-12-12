@@ -46,8 +46,14 @@ if (preg_match('/\bRAL\s*(\d{4})\b/i', (string) $cardBrand, $mRal1)) {
     <?= $cardItemscope ? 'itemscope itemtype="https://schema.org/Product"' : '' ?>
     data-pid="<?= $cardPid ?>">
 
-    <meta itemprop="category" content="Строительные материалы">
-    <meta itemprop="productID" content="<?= $cardPid ?>">
+    <?php if ($cardItemscope): ?>
+        <meta itemprop="category" content="Строительные материалы">
+        <meta itemprop="productID" content="<?= $cardPid ?>">
+        <meta itemprop="name" content="<?= $cardName ?>">
+        <meta itemprop="image" content="<?= htmlspecialchars((string) ($cardImages[0] ?? '')) ?>">
+        <meta itemprop="brand" content="<?= htmlspecialchars((string) ($site['company'] ?? 'КАВ СТАЛЬ')) ?>">
+        <meta itemprop="sku" content="<?= $cardPid ?>">
+    <?php endif; ?>
 
     <!-- Header: Badge + Fav -->
     <div class="flex items-start justify-between gap-2 mb-2">
@@ -113,10 +119,12 @@ if (preg_match('/\bRAL\s*(\d{4})\b/i', (string) $cardBrand, $mRal1)) {
                 <span class="text-[11px] font-medium <?= $cardInStock ? 'text-amber-600' : 'text-zinc-400' ?>"><?= $cardInStock ? 'Уточняйте наличие' : 'Под заказ' ?></span>
             </div>
             <?php if (!empty($cardUnits)): ?>
-                <div itemprop="offers" itemscope itemtype="https://schema.org/Offer" class="mb-2">
-                    <meta itemprop="priceCurrency" content="RUB">
-                    <meta itemprop="availability" content="<?= $cardInStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' ?>">
-                    <div itemprop="price" content="<?= $cardFirstPriceRaw ?>" class="price-display text-[15px] font-bold text-zinc-900 leading-tight"><?= $cardFirstPrice ?> <span class="text-[11px] font-normal text-zinc-400">₽<?= $cardFirstUnit !== '' ? '/<span class="unit-label bg-red-100 text-red-500 text-[10px] font-medium px-1.5 py-0.5 rounded align-middle">' . htmlspecialchars($cardFirstUnit) . '</span>' : '' ?></span></div>
+                <div <?= $cardItemscope ? 'itemprop="offers" itemscope itemtype="https://schema.org/Offer"' : '' ?> class="mb-2">
+                    <?php if ($cardItemscope): ?>
+                        <meta itemprop="priceCurrency" content="RUB">
+                        <meta itemprop="availability" content="<?= $cardInStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' ?>">
+                    <?php endif; ?>
+                    <div <?= $cardItemscope ? 'itemprop="price" content="' . $cardFirstPriceRaw . '"' : '' ?> class="price-display text-[15px] font-bold text-zinc-900 leading-tight"><?= $cardFirstPrice ?> <span class="text-[11px] font-normal text-zinc-400">₽<?= $cardFirstUnit !== '' ? '/<span class="unit-label bg-red-100 text-red-500 text-[10px] font-medium px-1.5 py-0.5 rounded align-middle">' . htmlspecialchars($cardFirstUnit) . '</span>' : '' ?></span></div>
                 </div>
             <?php else: ?>
                 <div class="text-[13px] text-zinc-400 mb-2">Цена по запросу</div>

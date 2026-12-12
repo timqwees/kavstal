@@ -1,6 +1,6 @@
 <?php
 $site = Setting\route\function\Functions::site();
-$products = Setting\route\function\Functions::listProducts();
+$products = Setting\route\function\Functions::getMarketProducts();
 
 // Собираем категории для сайдбара
 $catList = [];

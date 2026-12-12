@@ -1131,6 +1131,9 @@ $siteName = trim((string) $site['company']);
 if ($authorName === '') $authorName = $siteName;
 $authorType = mb_strtolower($authorName) === mb_strtolower($siteName) ? 'Organization' : 'Person';
 $authorLd = ['@type' => $authorType, 'name' => $authorName];
+if ($authorType === 'Organization') {
+    $authorLd['url'] = $site['baseUrl'];
+}
 if ($authorType === 'Person') {
     $authorLd['jobTitle'] = 'Специалист по металлопрокату';
     if (!empty($article['authorUrl'])) $authorLd['url'] = $article['authorUrl'];
@@ -1149,6 +1152,7 @@ if ($authorType === 'Person') {
         "@type": "Organization",
         "@id": <?= json_encode($site['baseUrl'] . '#organization', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
         "name": <?= json_encode($site['company'], JSON_UNESCAPED_UNICODE) ?>,
+        "url": <?= json_encode($site['baseUrl'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>,
         "logo": { "@type": "ImageObject", "url": <?= json_encode($site['baseUrl'] . '/public/assets/images/icons/favicon/favicon.svg', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?> }
     },
     "datePublished": <?= json_encode($datePublished, JSON_UNESCAPED_UNICODE) ?>,
