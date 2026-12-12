@@ -6,11 +6,11 @@ declare(strict_types=1);
  *
  * Использование:
  *   php bin/indexnow_submit.php --sitemap          # все URL из sitemap.xml
+ *   php bin/indexnow_submit.php --sitemap --dry-run # проверить без отправки
  *   php bin/indexnow_submit.php --urls urls.txt     # список URL по одному в строке
  *   php bin/indexnow_submit.php https://site/a https://site/b
  *
- * Ключ IndexNow: 9c4e7a1b5d8f2a6c
- * Файл-ключ должен лежать в корне сайта: /9c4e7a1b5d8f2a6c.txt
+ * Файл-ключа отдаётся по пути /indexnow/<key>.txt.
  */
 
 const INDEXNOW_KEY = '9c4e7a1b5d8f2a6c';
@@ -19,24 +19,41 @@ const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 
 $args = array_slice($argv, 1);
 $urls = [];
+$dryRun = in_array('--dry-run', $args, true);
 
 if (in_array('--sitemap', $args, true)) {
-    $sitemap = file_get_contents('https://www.kavstal.ru/sitemap.xml');
+    $sitemapUrl = 'https://www.kavstal.ru/sitemap.xml';
+    $sitemapOption = array_search('--sitemap-url', $args, true);
+    if ($sitemapOption !== false && isset($args[$sitemapOption + 1])) {
+        $sitemapUrl = (string) $args[$sitemapOption + 1];
+    }
+
+    $sitemap = file_get_contents($sitemapUrl);
     if ($sitemap === false) {
         fwrite(STDERR, "Не удалось получить sitemap.xml\n");
         exit(1);
     }
-    preg_match_all('/<loc>(.*?)<\/loc>/', $sitemap, $m);
-    $urls = array_filter($m[0] ?? []);
+
+    preg_match_all('/<loc>\s*(.*?)\s*<\/loc>/si', $sitemap, $matches);
+    $urls = $matches[1] ?? [];
+    $urls = array_map(
+        fn($url) => html_entity_decode(trim($url), ENT_QUOTES | ENT_XML1, 'UTF-8'),
+        $urls,
+    );
 } elseif (in_array('--urls', $args, true)) {
     $file = $args[array_search('--urls', $args, true) + 1] ?? '';
-    $urls = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    $urls = $file !== '' ? (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: []) : [];
 } else {
-    $urls = $args;
+    $optionValues = ['--sitemap-url', '--urls'];
+    $urls = array_values(array_filter($args, function ($arg) use ($optionValues) {
+        return !in_array($arg, ['--dry-run', '--sitemap'], true) && !in_array($arg, $optionValues, true);
+    }));
 }
 
 $urls = array_values(array_unique(array_filter(array_map('trim', $urls))));
-$urls = array_values(array_filter($urls, fn($u) => str_starts_with($u, 'http')));
+$urls = array_values(array_filter($urls, function ($url) {
+    return str_starts_with($url, 'http://') || str_starts_with($url, 'https://');
+}));
 
 if ($urls === []) {
     fwrite(STDERR, "Нет URL для отправки\n");
@@ -48,8 +65,15 @@ if (count($urls) > 10000) {
     exit(1);
 }
 
+if ($dryRun) {
+    echo "Dry run: URL готовы к отправке: " . count($urls) . "\n";
+    echo "Ключ проверки: https://" . INDEXNOW_HOST . '/indexnow/<key>.txt' . "\n";
+    exit(0);
+}
+
 $payload = [
     'key' => INDEXNOW_KEY,
+    'keyLocation' => 'https://' . INDEXNOW_HOST . '/indexnow/' . INDEXNOW_KEY . '.txt',
     'host' => INDEXNOW_HOST,
     'urlList' => $urls,
 ];

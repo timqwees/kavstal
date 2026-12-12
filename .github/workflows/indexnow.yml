@@ -1,0 +1,41 @@
+name: IndexNow
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # Ежедневная синхронизация как страховка после изменений контента и деплоя.
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-kavstal
+  cancel-in-progress: false
+
+jobs:
+  submit-sitemap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, mbstring
+          coverage: none
+
+      - name: Wait for production redeploy
+        if: github.event_name == 'push'
+        run: sleep 60
+
+      - name: Submit current sitemap to IndexNow
+        run: php bin/indexnow_submit.php --sitemap
