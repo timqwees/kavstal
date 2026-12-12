@@ -10,7 +10,7 @@ declare(strict_types=1);
  *   php bin/indexnow_submit.php --urls urls.txt     # список URL по одному в строке
  *   php bin/indexnow_submit.php https://site/a https://site/b
  *
- * Файл-ключа отдаётся по пути /indexnow/<key>.txt.
+ * Файл-ключа отдаётся из корня сайта: /<key>.txt.
  */
 
 const INDEXNOW_KEY = '9c4e7a1b5d8f2a6c';
@@ -67,13 +67,13 @@ if (count($urls) > 10000) {
 
 if ($dryRun) {
     echo "Dry run: URL готовы к отправке: " . count($urls) . "\n";
-    echo "Ключ проверки: https://" . INDEXNOW_HOST . '/indexnow/<key>.txt' . "\n";
+    echo "Ключ проверки: https://" . INDEXNOW_HOST . '/<key>.txt' . "\n";
     exit(0);
 }
 
 $payload = [
     'key' => INDEXNOW_KEY,
-    'keyLocation' => 'https://' . INDEXNOW_HOST . '/indexnow/' . INDEXNOW_KEY . '.txt',
+    'keyLocation' => 'https://' . INDEXNOW_HOST . '/' . INDEXNOW_KEY . '.txt',
     'host' => INDEXNOW_HOST,
     'urlList' => $urls,
 ];
@@ -82,20 +82,21 @@ $ch = curl_init(INDEXNOW_ENDPOINT);
 curl_setopt_array($ch, [
     CURLOPT_POST => true,
     CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_SLASHES),
-    CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+    CURLOPT_HTTPHEADER => ['Content-Type: application/json; charset=utf-8'],
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_TIMEOUT => 60,
 ]);
 $response = curl_exec($ch);
 $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 $error = curl_error($ch);
-curl_close($ch);
 
 if ($response === false) {
     fwrite(STDERR, "Ошибка cURL: {$error}\n");
     exit(1);
 }
 
+$success = $code >= 200 && $code < 300;
+
 echo "HTTP {$code}: {$response}\n";
-echo "Отправлено URL: " . count($urls) . "\n";
-exit($code >= 200 && $code < 300 ? 0 : 1);
+echo ($success ? 'Отправлено URL: ' : 'Не принято IndexNow, URL в запросе: ') . count($urls) . "\n";
+exit($success ? 0 : 1);
