@@ -401,7 +401,7 @@ $catalogSubcategories = $tree['subcategories'];
     </div>
   </header>
 
-  <!-- Уведомление о волатильности рынка -->
+  <!-- Непрерывная бегущая строка. Marquee3000 добавляет ровно столько копий, сколько нужно, без пустых промежутков. -->
   <style>
     .market-alert {
       background: #dc2626;
@@ -410,12 +410,12 @@ $catalogSubcategories = $tree['subcategories'];
       position: relative;
     }
     .market-alert-track {
-      display: flex;
-      width: max-content;
-      animation: market-alert-scroll 30s linear infinite;
+      display: inline-block;
+      white-space: nowrap;
+      padding-right: 48px;
     }
     .market-alert-track span {
-      flex-shrink: 0;
+      display: inline-block;
       padding: 8px 0;
       font-size: 12px;
       font-weight: 600;
@@ -423,16 +423,28 @@ $catalogSubcategories = $tree['subcategories'];
       text-transform: uppercase;
       white-space: nowrap;
     }
-    @keyframes market-alert-scroll {
-      from { transform: translateX(-50%); }
-      to { transform: translateX(0); }
-    }
   </style>
-  <div class="market-alert" role="status">
+  <div class="market-alert marquee3k" role="region" aria-label="Уведомление о волатильности рынка" data-speed="0.55">
     <div class="market-alert-track">
       <span>Цены и сроки поставки металлопроката могут меняться — актуальную информацию уточняйте у менеджера</span>
     </div>
   </div>
+  <script src="<?= \Setting\route\function\Functions::assetVer('/public/assets/vendor/marquee3000/marquee3k.min.js') ?>"></script>
+  <script>
+    (function () {
+      if (!window.Marquee3k) return;
+      window.Marquee3k.init({ selector: 'marquee3k' });
+
+      document.querySelectorAll('.market-alert .market-alert-track').forEach(function (copy, index) {
+        if (index > 0) copy.setAttribute('aria-hidden', 'true');
+      });
+
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.Marquee3k.pauseAll();
+      }
+    })();
+  </script>
+
 
 </div>
 <!-- /Fixed header wrapper -->
